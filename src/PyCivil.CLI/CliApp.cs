@@ -1,0 +1,481 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Xml.Linq;
+using Microsoft.Win32;
+using PyCivil.Core;
+using PyCivil.Core.Config;
+using PyCivil.Core.Extensions;
+
+namespace PyCivil.CLI;
+
+/// <summary>
+/// Testable implementation of the <c>pycivil</c> command-line interface.
+/// </summary>
+public sealed class CliApp
+{
+    private const string DefaultAcadDir = @"C:\Program Files\Autodesk\AutoCAD 2026";
+    private readonly TextWriter _stdout;
+    private readonly TextWriter _stderr;
+    private readonly PyCivilPaths _paths;
+    private readonly string _bundleDestination;
+    private readonly string _acadDir;
+
+    public CliApp(
+        TextWriter stdout,
+        TextWriter stderr,
+        PyCivilPaths? paths = null,
+        string? bundleDestination = null,
+        string? acadDir = null)
+    {
+        _stdout = stdout ?? throw new ArgumentNullException(nameof(stdout));
+        _stderr = stderr ?? throw new ArgumentNullException(nameof(stderr));
+        _paths = paths ?? new PyCivilPaths();
+        _bundleDestination = string.IsNullOrWhiteSpace(bundleDestination)
+            ? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Autodesk",
+                "ApplicationPlugins",
+                "PyCivil.bundle")
+            : Path.GetFullPath(bundleDestination);
+        _acadDir = string.IsNullOrWhiteSpace(acadDir) ? DefaultAcadDir : acadDir;
+    }
+
+    public int Run(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            PrintHelp();
+            return 0;
+        }
+
+        string cmd = args[0].Trim().ToLowerInvariant();
+        string[] rest = args.Length > 1 ? args[1..] : [];
+
+        return cmd switch
+        {
+            "--version" or "-v" or "version" => PrintVersion(),
+            "help" or "--help" or "-h" => PrintHelp(),
+            "env" => RunEnv(),
+            "doctor" => RunDoctor(),
+            "attach" => RunAttach(rest),
+            "detach" => RunDetach(),
+            "extensions" or "ext" => RunExtensions(rest),
+            "run" => RunScript(rest),
+            _ => UnknownCommand(args[0]),
+        };
+    }
+
+    private int PrintVersion()
+    {
+        _stdout.WriteLine($"pycivil {PyCivilConstants.GetVersion()}");
+        return 0;
+    }
+
+    private int PrintHelp()
+    {
+        _stdout.WriteLine($"PyCivil CLI v{PyCivilConstants.GetVersion()} — Civil 3D 2026 automation & management");
+        _stdout.WriteLine();
+        _stdout.WriteLine("Usage:");
+        _stdout.WriteLine("  pycivil --version                        Show version");
+        _stdout.WriteLine("  pycivil env                              Show environment and detected paths");
+        _stdout.WriteLine("  pycivil doctor                           Validate Civil 3D 2026 & PyCivil installation");
+        _stdout.WriteLine("  pycivil attach [--source <bundleDir>]    Install PyCivil.bundle into ApplicationPlugins");
+        _stdout.WriteLine("  pycivil detach                           Remove PyCivil.bundle from ApplicationPlugins");
+        _stdout.WriteLine("  pycivil extensions list                  List discovered extensions");
+        _stdout.WriteLine("  pycivil extensions add <dir>             Add an extra extensions root directory");
+        _stdout.WriteLine("  pycivil extensions remove <dir>          Remove an extra extensions root directory");
+        _stdout.WriteLine("  pycivil extensions enable <name>         Enable an extension");
+        _stdout.WriteLine("  pycivil extensions disable <name>        Disable an extension");
+        _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--dll <PyCivil.Civil3D.dll>]");
+        return 0;
+    }
+
+    private int UnknownCommand(string command)
+    {
+        _stderr.WriteLine($"Unknown command: '{command}'. Run 'pycivil help' for usage.");
+        return 2;
+    }
+
+    private int RunEnv()
+    {
+        string acadExe = Path.Combine(_acadDir, "acad.exe");
+        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
+
+        _stdout.WriteLine($"PyCivil Version   : {PyCivilConstants.GetVersion()}");
+        _stdout.WriteLine($"Target Host       : {PyCivilConstants.TargetHost}");
+        _stdout.WriteLine($".NET Runtime      : {RuntimeInformation.FrameworkDescription}");
+        _stdout.WriteLine($"User Data Dir     : {_paths.UserDataDirectory}");
+        _stdout.WriteLine($"Config File       : {_paths.SettingsFilePath} ({(File.Exists(_paths.SettingsFilePath) ? "exists" : "missing")})");
+        _stdout.WriteLine($"Logs Dir          : {_paths.LogsDirectory}");
+        _stdout.WriteLine($"User Extensions   : {_paths.UserExtensionsDirectory}");
+        _stdout.WriteLine($"Bundle Installed  : {_bundleDestination} ({(Directory.Exists(_bundleDestination) ? "yes" : "no")})");
+        _stdout.WriteLine($"Civil 3D Dir      : {_acadDir} ({(Directory.Exists(_acadDir) ? "found" : "not found")})");
+        _stdout.WriteLine($"acad.exe          : {(File.Exists(acadExe) ? "found" : "missing")}");
+        _stdout.WriteLine($"accoreconsole.exe : {(File.Exists(accoreExe) ? "found" : "missing")}");
+        _stdout.WriteLine($"WebView2 Runtime  : {(IsWebView2Installed() ? "detected" : "not detected (WPF fallback active)")}");
+        return 0;
+    }
+
+    private int RunDoctor()
+    {
+        int failures = 0;
+
+        void Check(string label, bool ok, bool required, string detail)
+        {
+            string tag = ok ? "PASS" : (required ? "FAIL" : "WARN");
+            if (!ok && required)
+                failures++;
+            _stdout.WriteLine($"[{tag}] {label}: {detail}");
+        }
+
+        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
+        string manifestPath = Path.Combine(_bundleDestination, "PackageContents.xml");
+        string contentsDir = Path.Combine(_bundleDestination, "Contents");
+        string mainDll = Path.Combine(contentsDir, "PyCivil.Civil3D.dll");
+        string stdLibZip = Path.Combine(contentsDir, "lib", "ironpython-stdlib.zip");
+        string pyCivilLib = Path.Combine(contentsDir, "pycivillib");
+
+        Check("Civil 3D 2026 directory", Directory.Exists(_acadDir), required: true, _acadDir);
+        Check("accoreconsole.exe", File.Exists(accoreExe), required: true, accoreExe);
+        Check("PyCivil.bundle directory", Directory.Exists(_bundleDestination), required: true, _bundleDestination);
+        Check("PackageContents.xml", IsValidPackageXml(manifestPath), required: true, manifestPath);
+        Check("PyCivil.Civil3D.dll", File.Exists(mainDll), required: true, mainDll);
+        Check("ironpython-stdlib.zip", File.Exists(stdLibZip), required: true, stdLibZip);
+        Check("pycivillib directory", Directory.Exists(pyCivilLib), required: true, pyCivilLib);
+        Check("pycivil_config.json", File.Exists(_paths.SettingsFilePath), required: false, _paths.SettingsFilePath);
+        Check("Logs directory writable", IsDirectoryWritable(_paths.LogsDirectory), required: true, _paths.LogsDirectory);
+        Check("WebView2 Runtime", IsWebView2Installed(), required: false, "Optional (pure-WPF fallback available)");
+
+        _stdout.WriteLine(failures == 0
+            ? "Doctor completed with 0 failure(s)."
+            : $"Doctor completed with {failures} failure(s).");
+
+        return failures == 0 ? 0 : 1;
+    }
+
+    private int RunAttach(string[] args)
+    {
+        string? source = GetOptionValue(args, "--source") ?? FindDefaultSourceBundle();
+        if (string.IsNullOrWhiteSpace(source) || !Directory.Exists(source))
+        {
+            _stderr.WriteLine("Could not find source PyCivil.bundle directory. Pass --source <bundleDir>.");
+            return 1;
+        }
+
+        string fullSource = Path.GetFullPath(source);
+        if (Directory.Exists(_bundleDestination))
+            Directory.Delete(_bundleDestination, recursive: true);
+
+        CopyDirectoryRecursive(fullSource, _bundleDestination);
+        _stdout.WriteLine($"Attached '{fullSource}' -> '{_bundleDestination}'.");
+        return 0;
+    }
+
+    private int RunDetach()
+    {
+        if (!Directory.Exists(_bundleDestination))
+        {
+            _stdout.WriteLine($"Bundle not installed at '{_bundleDestination}'.");
+            return 0;
+        }
+
+        Directory.Delete(_bundleDestination, recursive: true);
+        _stdout.WriteLine($"Detached '{_bundleDestination}'.");
+        return 0;
+    }
+
+    private int RunExtensions(string[] args)
+    {
+        if (args.Length == 0 || string.Equals(args[0], "list", StringComparison.OrdinalIgnoreCase))
+            return ListExtensions();
+
+        string sub = args[0].Trim().ToLowerInvariant();
+        if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
+        {
+            _stderr.WriteLine($"Missing argument for 'extensions {sub}'.");
+            return 2;
+        }
+
+        string value = args[1].Trim();
+        var store = new PyCivilConfigStore(_paths);
+        PyCivilConfig config = store.LoadOrCreate();
+
+        switch (sub)
+        {
+            case "add":
+            {
+                string full = Path.GetFullPath(value);
+                if (!config.ExtensionDirectories.Any(d => string.Equals(d, full, StringComparison.OrdinalIgnoreCase)))
+                    config.ExtensionDirectories.Add(full);
+                store.Save(config);
+                _stdout.WriteLine($"Added extension directory: {full}");
+                return 0;
+            }
+            case "remove":
+            {
+                string full = Path.GetFullPath(value);
+                int removed = config.ExtensionDirectories.RemoveAll(d =>
+                    string.Equals(d, value, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(d, full, StringComparison.OrdinalIgnoreCase));
+                store.Save(config);
+                _stdout.WriteLine($"Removed {removed} extension directory entry(ies).");
+                return 0;
+            }
+            case "disable":
+            {
+                if (!config.DisabledExtensions.Any(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase)))
+                    config.DisabledExtensions.Add(value);
+                store.Save(config);
+                _stdout.WriteLine($"Disabled extension: {value}");
+                return 0;
+            }
+            case "enable":
+            {
+                int removed = config.DisabledExtensions.RemoveAll(x =>
+                    string.Equals(x, value, StringComparison.OrdinalIgnoreCase));
+                store.Save(config);
+                _stdout.WriteLine(removed > 0
+                    ? $"Enabled extension: {value}"
+                    : $"Extension was already enabled: {value}");
+                return 0;
+            }
+            default:
+                _stderr.WriteLine($"Unknown extensions subcommand: '{args[0]}'.");
+                return 2;
+        }
+    }
+
+    private int ListExtensions()
+    {
+        var store = new PyCivilConfigStore(_paths);
+        PyCivilConfig config = store.Load();
+
+        var roots = new List<string>();
+        string bundledExt = Path.Combine(_bundleDestination, "Contents", PyCivilConstants.DefaultExtensionsFolderName);
+        if (Directory.Exists(bundledExt))
+            roots.Add(bundledExt);
+        roots.Add(_paths.UserExtensionsDirectory);
+        roots.AddRange(config.ExtensionDirectories);
+
+        ExtensionDiscoveryResult discovery = ExtensionManager.Discover(roots, config);
+        _stdout.WriteLine($"Extensions ({discovery.Extensions.Count}):");
+        foreach (ParsedExtension ext in discovery.Extensions)
+        {
+            string status = ext.IsEnabled ? "enabled" : "disabled";
+            _stdout.WriteLine($"  - {ext.Name} [{ext.Kind}, {status}] tabs={ext.Tabs.Count} hooks={ext.Hooks.Count} path={ext.DirectoryPath}");
+        }
+
+        return 0;
+    }
+
+    private int RunScript(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            _stderr.WriteLine("Missing script path. Usage: pycivil run <script.py> [--dwg <file.dwg>] [--dll <PyCivil.Civil3D.dll>]");
+            return 2;
+        }
+
+        string scriptPath = Path.GetFullPath(args[0]);
+        if (!File.Exists(scriptPath))
+        {
+            _stderr.WriteLine($"Script not found: '{scriptPath}'.");
+            return 1;
+        }
+
+        string? dwgPath = GetOptionValue(args, "--dwg");
+        if (!string.IsNullOrWhiteSpace(dwgPath))
+        {
+            dwgPath = Path.GetFullPath(dwgPath);
+            if (!File.Exists(dwgPath))
+            {
+                _stderr.WriteLine($"DWG not found: '{dwgPath}'.");
+                return 1;
+            }
+        }
+
+        string? dllPath = GetOptionValue(args, "--dll")
+            ?? Path.Combine(_bundleDestination, "Contents", "PyCivil.Civil3D.dll");
+        dllPath = Path.GetFullPath(dllPath);
+        if (!File.Exists(dllPath))
+        {
+            _stderr.WriteLine($"PyCivil.Civil3D.dll not found: '{dllPath}'. Pass --dll <path>.");
+            return 1;
+        }
+
+        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
+        if (!File.Exists(accoreExe))
+        {
+            _stderr.WriteLine($"accoreconsole.exe not found at '{accoreExe}'.");
+            return 1;
+        }
+
+        string tempScr = Path.Combine(Path.GetTempPath(), $"pycivil-run-{Guid.NewGuid():N}.scr");
+        try
+        {
+            string scr = $"NETLOAD\r\n{dllPath}\r\nPYCIVILRUNFILE\r\n{scriptPath}\r\nQUIT\r\n";
+            File.WriteAllText(tempScr, scr, Encoding.ASCII);
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = accoreExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            if (!string.IsNullOrWhiteSpace(dwgPath))
+            {
+                psi.ArgumentList.Add("/i");
+                psi.ArgumentList.Add(dwgPath);
+            }
+            psi.ArgumentList.Add("/s");
+            psi.ArgumentList.Add(tempScr);
+
+            using Process? proc = Process.Start(psi);
+            if (proc is null)
+            {
+                _stderr.WriteLine("Failed to start accoreconsole.exe.");
+                return 1;
+            }
+
+            string stdOut = proc.StandardOutput.ReadToEnd();
+            string stdErr = proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+
+            if (!string.IsNullOrEmpty(stdOut))
+                _stdout.Write(stdOut);
+            if (!string.IsNullOrEmpty(stdErr))
+                _stderr.Write(stdErr);
+
+            return proc.ExitCode;
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tempScr))
+                    File.Delete(tempScr);
+            }
+            catch
+            {
+                // Best-effort temp cleanup.
+            }
+        }
+    }
+
+    private static string? GetOptionValue(string[] args, string optionName)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], optionName, StringComparison.OrdinalIgnoreCase))
+                return args[i + 1];
+        }
+
+        return null;
+    }
+
+    private static string? FindDefaultSourceBundle()
+    {
+        string[] starts = [AppContext.BaseDirectory, Directory.GetCurrentDirectory()];
+        foreach (string start in starts)
+        {
+            string? dir = start;
+            for (int i = 0; i < 6 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string distBundle = Path.Combine(dir, "dist", "PyCivil.bundle");
+                if (Directory.Exists(distBundle))
+                    return distBundle;
+
+                string directBundle = Path.Combine(dir, "PyCivil.bundle");
+                if (Directory.Exists(directBundle) && File.Exists(Path.Combine(directBundle, "PackageContents.xml")))
+                    return directBundle;
+
+                dir = Path.GetDirectoryName(dir);
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsValidPackageXml(string path)
+    {
+        if (!File.Exists(path))
+            return false;
+
+        try
+        {
+            XDocument doc = XDocument.Load(path);
+            return doc.Root?.Name.LocalName == "ApplicationPackage";
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsDirectoryWritable(string dir)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            string probe = Path.Combine(dir, $".write-test-{Guid.NewGuid():N}");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsWebView2Installed()
+    {
+        if (!OperatingSystem.IsWindows())
+            return false;
+
+        string[] keys =
+        [
+            @"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+            @"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+        ];
+
+        foreach (string subKey in keys)
+        {
+            try
+            {
+                using RegistryKey? hklm = Registry.LocalMachine.OpenSubKey(subKey);
+                if (hklm?.GetValue("pv") is string v1 && !string.IsNullOrWhiteSpace(v1))
+                    return true;
+
+                using RegistryKey? hkcu = Registry.CurrentUser.OpenSubKey(subKey);
+                if (hkcu?.GetValue("pv") is string v2 && !string.IsNullOrWhiteSpace(v2))
+                    return true;
+            }
+            catch
+            {
+                // Registry probe is best-effort.
+            }
+        }
+
+        return false;
+    }
+
+    private static void CopyDirectoryRecursive(string sourceDir, string destinationDir)
+    {
+        Directory.CreateDirectory(destinationDir);
+        foreach (string file in Directory.EnumerateFiles(sourceDir))
+        {
+            string targetFile = Path.Combine(destinationDir, Path.GetFileName(file));
+            File.Copy(file, targetFile, overwrite: true);
+        }
+
+        foreach (string subDir in Directory.EnumerateDirectories(sourceDir))
+        {
+            string targetSub = Path.Combine(destinationDir, Path.GetFileName(subDir));
+            CopyDirectoryRecursive(subDir, targetSub);
+        }
+    }
+}

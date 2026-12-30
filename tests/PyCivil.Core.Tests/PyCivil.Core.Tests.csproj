@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PyCivil.Core\PyCivil.Core.csproj" />
     <ProjectReference Include="..\..\src\PyCivil.Runtime\PyCivil.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\PyCivil.CLI\PyCivil.CLI.csproj" />
   </ItemGroup>
 
 </Project>
