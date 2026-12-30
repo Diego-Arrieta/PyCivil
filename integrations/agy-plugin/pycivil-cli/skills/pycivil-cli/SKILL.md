@@ -21,7 +21,7 @@ Use the `pycivil` MCP tools (preferred) or the `pycivil` command-line tool to au
   - `enable` / `disable`: toggle an extension by name (`target`).
   - `install`: clone a Git extension repo (`target` = URL, optional `name`).
   - `update`: pull updates for one Git extension (`target`) or all (omit `target`).
-- `pycivil_run_script` — Execute a `.py` file (`script_path`) or inline IronPython 3.4.3 snippet (`code`) headlessly via `accoreconsole.exe` (optional `dwg_path` and `dll_path`).
+- `pycivil_run_script` — Execute a `.py` file (`script_path`) or inline IronPython 3.4.3 snippet (`code`) headlessly via `accoreconsole.exe` (optional `dwg_path`, `year` = 2025/2026/2027, and `dll_path`).
 - `pycivil_check_update` — Check GitHub Releases for a newer PyCivil version.
 
 ## Direct CLI Equivalents
@@ -33,7 +33,8 @@ pycivil extensions list
 pycivil extensions install <git-url> [--name <folder>]
 pycivil extensions update [<name>|--all]
 pycivil update --check
-pycivil run <script.py> [--dwg <file.dwg>] [--dll <PyCivil.Civil3D.dll>]
+pycivil run <script.py> [--dwg <file.dwg>] [--year <2025|2026|2027>] [--dll <PyCivil.Civil3D.dll>]
+pycivil mcp
 ```
 
 ## IronPython 3.4.3 Scripting Rules (Important)

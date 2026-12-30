@@ -1,6 +1,6 @@
 # Ejemplos de PyCivil
 
-Esta carpeta contiene scripts listos para probar con **PyCivil** en **Autodesk Civil 3D 2026** (IronPython 3.4.3).
+Esta carpeta contiene scripts listos para probar con **PyCivil** en **Autodesk Civil 3D 2025–2027** (IronPython 3.4.3, series `R25` y `R26`).
 
 ## 1. Scripts individuales (`examples/scripts/`)
 
@@ -30,7 +30,7 @@ Muestra cómo construir una pestaña completa estilo **pyRevit** con:
 - `Utilidades.stack` con 2 botones apilados
 - Separador `---` y localización `es_es` / `en_us`
 
-### Cómo cargarla en Civil 3D 2026
+### Cómo cargarla en Civil 3D 2025–2027
 
 **Opción A (recomendada, sin copiar archivos):**
 1. En la pestaña **PyCivil**, haz clic en **Configuración** (`PYCIVILCONFIG`).
