@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Extensions;
+using PyCivil.Core.Updates;
 
 namespace PyCivil.CLI;
 
@@ -20,13 +21,15 @@ public sealed class CliApp
     private readonly PyCivilPaths _paths;
     private readonly string _bundleDestination;
     private readonly string _acadDir;
+    private readonly HttpMessageHandler? _httpHandler;
 
     public CliApp(
         TextWriter stdout,
         TextWriter stderr,
         PyCivilPaths? paths = null,
         string? bundleDestination = null,
-        string? acadDir = null)
+        string? acadDir = null,
+        HttpMessageHandler? httpHandler = null)
     {
         _stdout = stdout ?? throw new ArgumentNullException(nameof(stdout));
         _stderr = stderr ?? throw new ArgumentNullException(nameof(stderr));
@@ -39,6 +42,7 @@ public sealed class CliApp
                 "PyCivil.bundle")
             : Path.GetFullPath(bundleDestination);
         _acadDir = string.IsNullOrWhiteSpace(acadDir) ? DefaultAcadDir : acadDir;
+        _httpHandler = httpHandler;
     }
 
     public int Run(string[] args)
@@ -61,6 +65,7 @@ public sealed class CliApp
             "attach" => RunAttach(rest),
             "detach" => RunDetach(),
             "extensions" or "ext" => RunExtensions(rest),
+            "update" => RunUpdate(rest),
             "run" => RunScript(rest),
             _ => UnknownCommand(args[0]),
         };
@@ -87,6 +92,9 @@ public sealed class CliApp
         _stdout.WriteLine("  pycivil extensions remove <dir>          Remove an extra extensions root directory");
         _stdout.WriteLine("  pycivil extensions enable <name>         Enable an extension");
         _stdout.WriteLine("  pycivil extensions disable <name>        Disable an extension");
+        _stdout.WriteLine("  pycivil extensions install <git-url> [--name <folder>]");
+        _stdout.WriteLine("  pycivil extensions update [<name>|--all] Pull Git-based extensions");
+        _stdout.WriteLine("  pycivil update [--check]                 Check GitHub Releases for updates");
         _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--dll <PyCivil.Civil3D.dll>]");
         return 0;
     }
@@ -191,6 +199,9 @@ public sealed class CliApp
             return ListExtensions();
 
         string sub = args[0].Trim().ToLowerInvariant();
+        if (sub == "update")
+            return UpdateExtensions(args[1..]);
+
         if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
         {
             _stderr.WriteLine($"Missing argument for 'extensions {sub}'.");
@@ -203,6 +214,22 @@ public sealed class CliApp
 
         switch (sub)
         {
+            case "install":
+            {
+                string? nameOverride = GetOptionValue(args, "--name");
+                GitOperationResult res = GitExtensionService.CloneExtension(
+                    value,
+                    _paths.UserExtensionsDirectory,
+                    nameOverride);
+                if (res.Success)
+                {
+                    _stdout.WriteLine(res.Message);
+                    return 0;
+                }
+
+                _stderr.WriteLine(res.Message);
+                return 1;
+            }
             case "add":
             {
                 string full = Path.GetFullPath(value);
@@ -243,6 +270,77 @@ public sealed class CliApp
             default:
                 _stderr.WriteLine($"Unknown extensions subcommand: '{args[0]}'.");
                 return 2;
+        }
+    }
+
+    private int UpdateExtensions(string[] args)
+    {
+        bool updateAll = args.Length == 0 || args.Any(a => string.Equals(a, "--all", StringComparison.OrdinalIgnoreCase));
+        string? targetName = updateAll ? null : args[0].Trim();
+
+        var store = new PyCivilConfigStore(_paths);
+        PyCivilConfig config = store.Load();
+        var roots = new List<string> { _paths.UserExtensionsDirectory };
+        roots.AddRange(config.ExtensionDirectories);
+
+        ExtensionDiscoveryResult discovery = ExtensionManager.Discover(roots, config);
+        var gitExts = discovery.Extensions
+            .Where(ext => GitExtensionService.InspectRepo(ext.DirectoryPath).IsGitRepo)
+            .Where(ext => updateAll ||
+                          string.Equals(ext.Name, targetName, StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(ext.DisplayName, targetName, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (gitExts.Count == 0)
+        {
+            _stdout.WriteLine("No matching Git-based extensions found to update.");
+            return 0;
+        }
+
+        int failures = 0;
+        foreach (ParsedExtension ext in gitExts)
+        {
+            GitOperationResult res = GitExtensionService.PullExtension(ext.DirectoryPath);
+            if (res.Success)
+                _stdout.WriteLine(res.Message);
+            else
+            {
+                failures++;
+                _stderr.WriteLine(res.Message);
+            }
+        }
+
+        return failures == 0 ? 0 : 1;
+    }
+
+    private int RunUpdate(string[] args)
+    {
+        _ = args;
+        string current = PyCivilConstants.GetVersion();
+        try
+        {
+            using var checker = new ReleaseUpdateChecker(_httpHandler);
+            ReleaseUpdateInfo info = checker.CheckForUpdateAsync(current).GetAwaiter().GetResult();
+
+            if (info.UpdateAvailable)
+            {
+                _stdout.WriteLine($"Update available: v{info.LatestVersion} (current: v{info.CurrentVersion})");
+                if (!string.IsNullOrWhiteSpace(info.ReleaseUrl))
+                    _stdout.WriteLine($"Release URL: {info.ReleaseUrl}");
+                if (!string.IsNullOrWhiteSpace(info.MsiDownloadUrl))
+                    _stdout.WriteLine($"MSI Asset  : {info.MsiFileName} ({info.MsiDownloadUrl})");
+            }
+            else
+            {
+                _stdout.WriteLine($"PyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).");
+            }
+
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            _stderr.WriteLine($"Update check failed: {ex.Message}");
+            return 1;
         }
     }
 

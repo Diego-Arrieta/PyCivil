@@ -16,6 +16,7 @@ using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Core.Extensions;
+using PyCivil.Core.Updates;
 using PyCivil.UI.Tools;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -389,32 +390,99 @@ public sealed class PyCivilCommands
 
         ExtensionDiscoveryResult discovery = PyCivilApp.Session.CurrentDiscovery;
         var items = discovery.Extensions
-            .Select(ext => new ExtensionItemModel
+            .Select(ext =>
             {
-                Name = ext.Name,
-                DisplayName = ext.DisplayName,
-                Kind = ext.Kind.ToString(),
-                DirectoryPath = ext.DirectoryPath,
-                TabCount = ext.Tabs.Count,
-                HookCount = ext.Hooks.Count,
-                IsEnabled = ext.IsEnabled,
+                GitRepoStatus git = GitExtensionService.InspectRepo(ext.DirectoryPath);
+                return new ExtensionItemModel
+                {
+                    Name = ext.Name,
+                    DisplayName = ext.DisplayName,
+                    Kind = ext.Kind.ToString(),
+                    DirectoryPath = ext.DirectoryPath,
+                    TabCount = ext.Tabs.Count,
+                    HookCount = ext.Hooks.Count,
+                    IsEnabled = ext.IsEnabled,
+                    IsGitRepo = git.IsGitRepo,
+                    GitInfo = GitExtensionService.FormatStatusBadge(git),
+                };
             })
             .ToList();
 
         var dialog = new ExtensionsManagerDialog(
             items,
             PyCivilApp.Config.ExtensionDirectories,
-            RibbonIconLoader.IsDarkTheme());
+            RibbonIconLoader.IsDarkTheme(),
+            installFromGitCallback: url =>
+            {
+                GitOperationResult res = GitExtensionService.CloneExtension(url, PyCivilApp.Paths.UserExtensionsDirectory);
+                return (res.Success, res.Message);
+            },
+            updateGitExtensionCallback: dir =>
+            {
+                GitOperationResult res = GitExtensionService.PullExtension(dir);
+                return (res.Success, res.Message);
+            });
         AttachDialogOwner(dialog);
-        if (dialog.ShowDialog() != true)
+        bool saved = dialog.ShowDialog() == true;
+        if (!saved && !dialog.RequiresReload)
             return;
 
-        PyCivilApp.Config.DisabledExtensions = [.. dialog.ResultingDisabledExtensions];
-        PyCivilApp.Config.ExtensionDirectories = [.. dialog.ResultingExtensionDirectories];
-        PyCivilApp.ConfigStore.Save(PyCivilApp.Config);
-        PyCivilApp.RefreshConfig();
+        if (saved)
+        {
+            PyCivilApp.Config.DisabledExtensions = [.. dialog.ResultingDisabledExtensions];
+            PyCivilApp.Config.ExtensionDirectories = [.. dialog.ResultingExtensionDirectories];
+            PyCivilApp.ConfigStore.Save(PyCivilApp.Config);
+            PyCivilApp.RefreshConfig();
+        }
+
         PyCivilApp.Session.Reload(isStartup: false);
         PyCivilApp.WriteToEditor("Extensions updated and PyCivil reloaded.");
+    }
+
+    [CommandMethod("PYCIVILUPDATE", CommandFlags.Session)]
+    public void CheckForUpdates()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILUPDATE");
+        string current = PyCivilConstants.GetVersion();
+
+        ReleaseUpdateInfo info;
+        try
+        {
+            using var checker = new ReleaseUpdateChecker();
+            info = checker.CheckForUpdateAsync(current).GetAwaiter().GetResult();
+        }
+        catch (System.Exception ex)
+        {
+            PyCivilLog.Warn("Updates", $"Update check failed: {ex.Message}", notifyEditor: true);
+            return;
+        }
+
+        string statusMsg = info.UpdateAvailable
+            ? $"New version available: v{info.LatestVersion} (installed: v{info.CurrentVersion})"
+            : $"PyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).";
+
+        PyCivilApp.WriteToEditor(statusMsg);
+        if (!PyCivilApp.IsGuiSession)
+        {
+            if (!string.IsNullOrWhiteSpace(info.ReleaseUrl))
+                PyCivilApp.WriteToEditor($"Release URL: {info.ReleaseUrl}");
+            return;
+        }
+
+        string summary = info.UpdateAvailable
+            ? $"{statusMsg}\n\n{info.ReleaseTitle}\n\n¿Deseas abrir la página del release en GitHub?"
+            : statusMsg;
+
+        DialogResult choice = MessageBox.Show(
+            summary,
+            "PyCivil — Actualizaciones",
+            info.UpdateAvailable ? MessageBoxButtons.YesNo : MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+
+        if (info.UpdateAvailable && choice == DialogResult.Yes && !string.IsNullOrWhiteSpace(info.ReleaseUrl))
+        {
+            Process.Start(new ProcessStartInfo(info.ReleaseUrl) { UseShellExecute = true });
+        }
     }
 
     [CommandMethod("PYCIVILRELOAD", CommandFlags.Session)]

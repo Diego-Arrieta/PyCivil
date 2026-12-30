@@ -42,6 +42,7 @@
         <Command Local="PYCIVILSETTINGS" Global="PYCIVILSETTINGS" />
         <Command Local="PYCIVILEXTMGR" Global="PYCIVILEXTMGR" />
         <Command Local="PYCIVILSEARCH" Global="PYCIVILSEARCH" />
+        <Command Local="PYCIVILUPDATE" Global="PYCIVILUPDATE" />
       </Commands>
     </ComponentEntry>
 

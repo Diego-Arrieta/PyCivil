@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 using PyCivil.CLI;
 using Xunit;
 
@@ -89,6 +91,39 @@ public sealed class CliAppTests : IDisposable
         Assert.Contains("enabled", listOut2);
 
         Assert.Equal(0, Invoke("extensions", "remove", extRoot).Code);
+    }
+
+    [Fact]
+    public void UpdateCheck_UsesInjectedHttpHandler()
+    {
+        const string json = """
+            {
+              "tag_name": "v9.9.0",
+              "name": "PyCivil v9.9.0",
+              "html_url": "https://github.com/Diego-Arrieta/PyCivil/releases/tag/v9.9.0",
+              "body": "Notes",
+              "assets": []
+            }
+            """;
+
+        using var handler = new FakeJsonHandler(json);
+        using var stdout = new StringWriter();
+        using var stderr = new StringWriter();
+        var app = new CliApp(stdout, stderr, _paths, _bundleDest, _fakeAcadDir, handler);
+
+        int code = app.Run(["update", "--check"]);
+        Assert.Equal(0, code);
+        Assert.Contains("9.9.0", stdout.ToString());
+        Assert.Contains("Update available", stdout.ToString());
+    }
+
+    private sealed class FakeJsonHandler(string json) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            });
     }
 
     private (int Code, string StdOut, string StdErr) Invoke(params string[] args)
