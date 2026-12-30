@@ -1,0 +1,8 @@
+title:
+  en_us: Settings
+  es_es: Configuración
+tooltip:
+  en_us: Opens pycivil_config.json in the default editor.
+  es_es: Abre pycivil_config.json en el editor predeterminado.
+command: PYCIVILCONFIG
+context: zero-doc

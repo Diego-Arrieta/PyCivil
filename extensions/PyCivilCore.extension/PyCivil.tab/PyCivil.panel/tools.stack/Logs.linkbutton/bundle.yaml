@@ -1,0 +1,8 @@
+title:
+  en_us: Logs
+  es_es: Logs
+tooltip:
+  en_us: Shows recent errors and opens today's PyCivil log file.
+  es_es: Muestra errores recientes y abre el archivo de log del día.
+command: PYCIVILLOGS
+context: zero-doc

@@ -1,0 +1,8 @@
+title:
+  en_us: Diagnostics
+  es_es: Diagnóstico
+tooltip:
+  en_us: Runs PYCIVILDEPS to inspect AssemblyLoadContext and loaded runtime assemblies.
+  es_es: Ejecuta PYCIVILDEPS para inspeccionar AssemblyLoadContext y los ensamblados cargados.
+command: PYCIVILDEPS
+context: zero-doc

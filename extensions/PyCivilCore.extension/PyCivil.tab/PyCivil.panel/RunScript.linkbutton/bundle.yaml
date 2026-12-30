@@ -1,0 +1,8 @@
+title:
+  en_us: Run\nScript
+  es_es: Ejecutar\nScript
+tooltip:
+  en_us: Prompts for a Python (.py) file and executes it inside Civil 3D 2026 using IronPython 3.4.3.
+  es_es: Solicita un archivo Python (.py) y lo ejecuta en Civil 3D 2026 con IronPython 3.4.3.
+author: Diego-Arrieta
+command: PYCIVILRUNFILE

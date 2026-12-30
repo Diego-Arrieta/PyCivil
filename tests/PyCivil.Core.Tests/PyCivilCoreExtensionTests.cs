@@ -1,0 +1,43 @@
+using PyCivil.Core.Extensions;
+using Xunit;
+
+namespace PyCivil.Core.Tests;
+
+public sealed class PyCivilCoreExtensionTests
+{
+    [Fact]
+    public void RepositoryStarterExtension_ParsesWithZeroDiagnostics()
+    {
+        string repoRoot = FindRepoRoot();
+        string extDir = Path.Combine(repoRoot, "extensions", "PyCivilCore.extension");
+        Assert.True(Directory.Exists(extDir), $"Starter extension not found at '{extDir}'.");
+
+        ParsedExtension ext = ExtensionParser.ParseExtension(
+            extDir,
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+
+        Assert.True(ext.IsEnabled);
+        Assert.Empty(ext.Diagnostics);
+        ParsedComponent panel = ext.Tabs.Single().Children.Single();
+        Assert.True(panel.HasSlideout);
+        Assert.Contains(panel.Children, c => c.Name == "Reload" && c.IsZeroDoc);
+        Assert.Contains(panel.Children, c => c.Name == "RunScript");
+        Assert.Contains(panel.Children, c => c.Name == "tools" && c.Kind == BundleKind.Stack && c.Children.Count == 3);
+        Assert.Contains(panel.Children, c => c.Name == "About" && c.Kind == BundleKind.PushButton);
+        Assert.Contains(panel.Children, c => c.Name == "Docs" && c.Kind == BundleKind.UrlButton);
+    }
+
+    private static string FindRepoRoot()
+    {
+        string? dir = AppContext.BaseDirectory;
+        while (!string.IsNullOrEmpty(dir))
+        {
+            if (File.Exists(Path.Combine(dir, "PyCivil.slnx")))
+                return dir;
+
+            dir = Path.GetDirectoryName(dir);
+        }
+
+        throw new DirectoryNotFoundException("Could not locate repository root containing PyCivil.slnx.");
+    }
+}
