@@ -1,7 +1,7 @@
 {
   "name": "pycivil-cli",
   "displayName": "pyCivil CLI",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Connects Antigravity to live Autodesk Civil 3D 2025-2027 sessions via pyCivil's two-process MCP server and named pipe agent host.",
   "author": {
     "name": "Diego-Arrieta"

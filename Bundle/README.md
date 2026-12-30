@@ -51,7 +51,7 @@ Produces `dist\PyCivil.bundle\` and `dist\PyCivil.zip`. Users can extract the ZI
 pwsh Installer\build-msi.ps1
 ```
 
-Produces `dist\PyCivil-v<AppVersion>.msi` (for v0.5.0: `dist\PyCivil-v0.5.0.msi`), installing the full multi-version bundle for the current user with no administrator privileges required. Pass `-SkipPackage` if `dist\PyCivil.bundle\` is already staged.
+Produces `dist\PyCivil-v<AppVersion>.msi` (for v0.5.1: `dist\PyCivil-v0.5.1.msi`), installing the full multi-version bundle for the current user with no administrator privileges required. Pass `-SkipPackage` if `dist\PyCivil.bundle\` is already staged.
 
 Requires the WiX v5 global tool:
 

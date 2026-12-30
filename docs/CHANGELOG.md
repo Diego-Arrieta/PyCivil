@@ -4,10 +4,42 @@ Todos los cambios notables de **pyCivil** se documentan en este archivo. Las not
 
 | Versión | Fecha (UTC) | Host compatible | Runtime | Release |
 | --- | --- | --- | --- | --- |
+| [v0.5.1](#v051--2026-12-30--estandarización-de-marca-a-pycivil) | 2026-12-30 | Civil 3D 2025–2027 | `.NET 8` + `.NET 10` | [v0.5.1](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.5.1) |
 | [v0.5.0](#v050--2026-12-30--live-civil-3d-mcp--agent-host) | 2026-12-30 | Civil 3D 2025–2027 | `.NET 8` + `.NET 10` | [v0.5.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.5.0) |
 | [v0.4.0](#v040--2026-12-30--autodesk-civil-3d-20252027) | 2026-12-30 | Civil 3D 2025–2027 | `.NET 8` + `.NET 10` | [v0.4.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.4.0) |
 | [v0.3.0](#v030--2026-12-30--autodesk-civil-3d-2026) | 2026-12-30 | Civil 3D 2026 | `.NET 10` | [v0.3.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.3.0) |
 | [v0.2.0](#v020--2026-12-30--autodesk-civil-3d-2026) | 2026-12-30 | Civil 3D 2026 | `.NET 10` | [v0.2.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.2.0) |
+
+---
+
+## v0.5.1 — 2026-12-30 — Estandarización de marca a pyCivil
+
+Release de parche que estandariza la escritura de la marca a **`pyCivil`** (minúscula inicial, consistente con `pyRevit`) en toda la interfaz, metadatos y documentación, sin cambios incompatibles en namespaces, DLLs, rutas ni URLs.
+
+### Corregido
+- **Estandarización de marca `PyCivil` → `pyCivil` (`108c0d4`)**:
+  - Pestaña principal del Ribbon (`extensions/PyCivilCore.extension/PyCivil.tab/bundle.yaml`) y paneles de `PyCivilCore` y `PyCivilTools` mostrados como `pyCivil`.
+  - Títulos de ventanas/diálogos WPF, mensajes del editor de Civil 3D, `pycivil` CLI, servidor MCP, `AgentHost`/`AgentRunGuard`, `ReleaseUpdateChecker` y `pycivillib`.
+  - Metadatos de producto (`Directory.Build.props`, `PyCivilConstants.ProductName`, `PackageContents.xml`, `Installer/PyCivil.wxs`, `plugin.json`) y toda la documentación (`README.md`, `docs/*`, `Bundle/README.md`, `examples/README.md`, `SKILL.md`).
+  - Se preservan intactos namespaces/ensamblados (`PyCivil.*`), carpetas/archivos (`PyCivil.bundle`, `PyCivilCore.extension`, etc.) y URLs de GitHub (`Diego-Arrieta/PyCivil`).
+
+### Artefactos
+| Archivo | Tamaño | Descripción |
+| --- | --- | --- |
+| [`PyCivil-v0.5.1.msi`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.1/PyCivil-v0.5.1.msi) | 10,583,876 bytes | Instalador MSI por usuario (sin administrador), multi-versión `R25` + `R26` |
+| [`PyCivil.zip`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.1/PyCivil.zip) | 11,506,145 bytes | Bundle portable; extraer en `%APPDATA%\Autodesk\ApplicationPlugins\` |
+
+Checksums SHA-256:
+
+```text
+ABB23EA7A7C7D7CCA39FF426DE01D42D832EB060C084D8DAE619C1D9D5FA9DF5  PyCivil-v0.5.1.msi
+BA32CFEFAEA24119E1C5620C7F28F4C0E683DBD59443754128FAAE82CF9CF5EA  PyCivil.zip
+```
+
+### Verificación
+- Build Release con `0` advertencias y `0` errores para `net8.0`, `net10.0`, `net8.0-windows` y `net10.0-windows`.
+- `162/162` pruebas xUnit superadas (`112` Core, `24` UI, `26` Runtime).
+- `0` DLLs de Autodesk filtradas en `R25` y `R26`; `186` archivos en `PyCivil.bundle`.
 
 ---
 
