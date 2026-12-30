@@ -1,0 +1,6 @@
+title:
+  en_us: "Export\nAlignments"
+  es_es: "Exportar\nAlineamientos"
+tooltip:
+  en_us: Exports alignment station/offset coordinate samples to CSV.
+  es_es: Exporta estaciones y coordenadas muestreadas de alineamientos a CSV.

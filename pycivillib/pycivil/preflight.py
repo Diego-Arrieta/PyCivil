@@ -281,6 +281,111 @@ class CivilInventoryCheck(PreflightCheck):
             self.add_pass(summary)
 
 
+class FeatureLineElevationCheck(PreflightCheck):
+    """Detects Feature Lines with zero elevation bounds."""
+
+    name = "Elevaciones Feature Lines"
+    description = "Detecta Feature Lines con cotas mínimas o máximas en 0.0."
+
+    def run(self, doc=None, db=None, civil_doc=None):
+        if civil_doc is None or db is None:
+            self.add_info("No hay documento Civil 3D activo.")
+            return
+
+        from pycivil.civil import sites
+
+        fls = sites.list_feature_lines(civil_doc=civil_doc, db=db)
+        if not fls:
+            self.add_info("Sin Feature Lines en el dibujo.")
+            return
+
+        zero_elev = [
+            fl["id"] for fl in fls
+            if (fl["min_elevation"] is not None and abs(fl["min_elevation"]) < 1e-6)
+            or (fl["max_elevation"] is not None and abs(fl["max_elevation"]) < 1e-6)
+        ]
+        if zero_elev:
+            self.add_warn(
+                "{0} Feature Line(s) con cota 0.0 detectada(s).".format(len(zero_elev)),
+                objects=zero_elev,
+            )
+        else:
+            self.add_pass("{0} Feature Line(s) con elevaciones válidas.".format(len(fls)))
+
+
+class CorridorOutOfDateCheck(PreflightCheck):
+    """Detects Civil 3D corridors marked as out of date."""
+
+    name = "Corredores Desactualizados"
+    description = "Verifica si algún corredor requiere reconstrucción (IsOutOfDate)."
+
+    def run(self, doc=None, db=None, civil_doc=None):
+        if civil_doc is None or db is None:
+            self.add_info("No hay documento Civil 3D activo.")
+            return
+
+        from pycivil.civil import corridors
+        from pycivil.civil.transactions import ReadTransaction
+
+        items = corridors.list_corridors(civil_doc, db)
+        if not items:
+            self.add_info("Sin corredores en el dibujo.")
+            return
+
+        stale_ids = []
+        with ReadTransaction(db) as tr:
+            for item in items:
+                try:
+                    corr = tr.get(item["id"])
+                    if bool(getattr(corr, "IsOutOfDate", False)):
+                        stale_ids.append(item["id"])
+                except Exception:
+                    pass
+
+        if stale_ids:
+            self.add_warn(
+                "{0} corredor(es) requieren reconstrucción.".format(len(stale_ids)),
+                objects=stale_ids,
+            )
+        else:
+            self.add_pass("Todos los corredores ({0}) están actualizados.".format(len(items)))
+
+
+class ParcelAreaCheck(PreflightCheck):
+    """Detects Parcels with zero or unusually small area."""
+
+    name = "Área de Parcelas"
+    description = "Identifica parcelas con área menor o igual al umbral mínimo."
+
+    def __init__(self, min_area=1.0):
+        super(ParcelAreaCheck, self).__init__()
+        self.min_area = float(min_area)
+
+    def run(self, doc=None, db=None, civil_doc=None):
+        if civil_doc is None or db is None:
+            self.add_info("No hay documento Civil 3D activo.")
+            return
+
+        from pycivil.civil import parcels
+
+        items = parcels.list_parcels(civil_doc=civil_doc, db=db)
+        if not items:
+            self.add_info("Sin parcelas en el dibujo.")
+            return
+
+        small_ids = [
+            p["id"] for p in items
+            if p["area"] is None or p["area"] <= self.min_area
+        ]
+        if small_ids:
+            self.add_warn(
+                "{0} parcela(s) con área <= {1:g}.".format(len(small_ids), self.min_area),
+                objects=small_ids,
+            )
+        else:
+            self.add_pass("Todas las parcelas ({0}) cumplen área mínima.".format(len(items)))
+
+
 def get_default_checks():
     """Returns the default Civil 3D preflight QA/QC checks."""
     return [
@@ -288,4 +393,7 @@ def get_default_checks():
         UnusedBlocksCheck(),
         ZeroLengthLineCheck(),
         CivilInventoryCheck(),
+        FeatureLineElevationCheck(),
+        CorridorOutOfDateCheck(),
+        ParcelAreaCheck(),
     ]

@@ -1,0 +1,6 @@
+title:
+  en_us: "Select by\nLayer"
+  es_es: "Selecc. por\nCapa"
+tooltip:
+  en_us: Picks one or more layers and selects all matching ModelSpace entities.
+  es_es: Elige una o varias capas y selecciona sus entidades en ModelSpace.

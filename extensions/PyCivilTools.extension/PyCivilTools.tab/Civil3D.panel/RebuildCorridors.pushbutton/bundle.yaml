@@ -1,0 +1,6 @@
+title:
+  en_us: "Rebuild\nCorridors"
+  es_es: "Reconstruir\nCorredores"
+tooltip:
+  en_us: Select one or more corridors and rebuild them with progress feedback.
+  es_es: Selecciona uno o varios corredores y los reconstruye con barra de progreso.

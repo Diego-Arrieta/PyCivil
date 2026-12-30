@@ -1,0 +1,6 @@
+title:
+  en_us: "Select by\nType"
+  es_es: "Selecc. por\nTipo"
+tooltip:
+  en_us: Groups ModelSpace entities by CLR type and selects chosen types.
+  es_es: Agrupa entidades de ModelSpace por tipo y selecciona las elegidas.

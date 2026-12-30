@@ -219,6 +219,40 @@ public sealed class PyCivilLibraryTests : IDisposable
         Assert.Contains("Resultados QA/QC", outputHost.Captured);
     }
 
+    [Fact]
+    public void ExpandedCivilModules_And_SevenDefaultPreflightChecks_LoadCleanly()
+    {
+        const string code = """
+            from pycivil import preflight
+            from pycivil.civil import sites, parcels, pressure_pipes, styles, modify
+
+            assert sites.list_sites() == []
+            assert sites.list_feature_lines() == []
+            assert sites.list_grading_groups() == []
+            assert parcels.list_parcels() == []
+            assert pressure_pipes.list_pressure_networks() == []
+            assert styles.get_style_inventory() == {}
+            assert modify.rename_layers_pattern("A", "B", dry_run=True) == []
+
+            checks = preflight.get_default_checks()
+            assert len(checks) == 7
+            report = preflight.PreflightRunner(checks).run()
+            assert len(report.findings) == 7
+            print("EXPANDED_CIVIL_OK")
+            """;
+
+        ScriptExecutionResult result = _engine.ExecuteCode(
+            code,
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<lib-civil-expanded>",
+                CommandName = "LibCivilExpanded",
+            });
+
+        Assert.True(result.Success, result.FormattedError);
+        Assert.Contains("EXPANDED_CIVIL_OK", result.StandardOutput);
+    }
+
     public sealed class FakeOutputHost
     {
         public string Title { get; set; } = string.Empty;

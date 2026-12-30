@@ -1,0 +1,6 @@
+title:
+  en_us: "Rename\nLayers"
+  es_es: "Renombrar\nCapas"
+tooltip:
+  en_us: Batch find/replace or add a prefix to layer names with preview.
+  es_es: Busca/reemplaza o añade prefijo a capas por lotes con vista previa.

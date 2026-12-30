@@ -21,6 +21,7 @@ public sealed class PyCivilCoreExtensionTests
         ParsedComponent panel = ext.Tabs.Single().Children.Single();
         Assert.True(panel.HasSlideout);
         Assert.Contains(panel.Children, c => c.Name == "Reload" && c.IsZeroDoc);
+        Assert.Contains(panel.Children, c => c.Name == "Search" && c.CommandName == "PYCIVILSEARCH" && c.IsZeroDoc);
         Assert.Contains(panel.Children, c => c.Name == "RunScript");
         Assert.Contains(panel.Children, c => c.Name == "PythonShell" && c.CommandName == "PYCIVILSHELL" && c.IsZeroDoc);
         Assert.Contains(panel.Children, c => c.Name == "Extensions" && c.CommandName == "PYCIVILEXTMGR" && c.IsZeroDoc);
@@ -29,7 +30,10 @@ public sealed class PyCivilCoreExtensionTests
             c.Children.Any(child => child.Name == "Inspector"));
         Assert.Contains(panel.Children, c => c.Name == "About" && c.Kind == BundleKind.PushButton);
         Assert.Contains(panel.Children, c => c.Name == "Hooks" && c.CommandName == "PYCIVILHOOKS");
+        Assert.Contains(panel.Children, c => c.Name == "Update" && c.CommandName == "PYCIVILUPDATE" && c.IsZeroDoc);
         Assert.Contains(panel.Children, c => c.Name == "Docs" && c.Kind == BundleKind.UrlButton);
+
+        AssertAllButtonsHaveIcons(panel.Children);
     }
 
     [Fact]
@@ -46,13 +50,39 @@ public sealed class PyCivilCoreExtensionTests
         Assert.True(ext.IsEnabled);
         Assert.Empty(ext.Diagnostics);
         ParsedComponent tab = ext.Tabs.Single();
-        Assert.Equal(2, tab.Children.Count);
+        Assert.Equal(4, tab.Children.Count);
 
         ParsedComponent qaPanel = tab.Children.Single(p => p.Name == "QA_QC");
-        Assert.Equal(2, qaPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+        Assert.Equal(4, qaPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
 
         ParsedComponent dataPanel = tab.Children.Single(p => p.Name == "Datos");
-        Assert.Equal(3, dataPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+        Assert.Equal(4, dataPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+
+        ParsedComponent civilPanel = tab.Children.Single(p => p.Name == "Civil3D");
+        Assert.Equal(3, civilPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+
+        ParsedComponent selPanel = tab.Children.Single(p => p.Name == "Seleccion");
+        Assert.Equal(3, selPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+
+        foreach (ParsedComponent panel in tab.Children)
+            AssertAllButtonsHaveIcons(panel.Children);
+    }
+
+    private static void AssertAllButtonsHaveIcons(IReadOnlyList<ParsedComponent> components)
+    {
+        foreach (ParsedComponent comp in components)
+        {
+            if (comp.Kind is BundleKind.Separator or BundleKind.Slideout or BundleKind.NoButton)
+                continue;
+
+            if (BundleKindResolver.IsContainer(comp.Kind))
+            {
+                AssertAllButtonsHaveIcons(comp.Children);
+                continue;
+            }
+
+            Assert.True(comp.Icons.HasAnyIcon, $"Button '{comp.UniqueId}' is missing icon.png / icon.dark.png.");
+        }
     }
 
     [Fact]

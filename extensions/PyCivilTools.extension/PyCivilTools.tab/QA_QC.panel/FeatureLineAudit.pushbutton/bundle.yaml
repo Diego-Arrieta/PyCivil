@@ -1,0 +1,6 @@
+title:
+  en_us: "Feature\nLines"
+  es_es: "Feature\nLines"
+tooltip:
+  en_us: Audits Feature Lines lengths and elevation bounds with zoom links.
+  es_es: Audita longitudes y elevaciones de Feature Lines con enlaces de zoom.
