@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+                    AppVersion="0.1.0"
+                    Name="PyCivil"
+                    Author="Diego-Arrieta"
+                    Description="pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2026."
+                    SupportedLocales="en-US;es-ES">
+
+  <Components Description="Civil 3D 2026 (x64)">
+
+    <!-- AutoCAD 2026 = R25.1. 'AutoCAD*' includes verticals such as Civil 3D. -->
+    <RuntimeRequirements OS="Win64"
+                         Platform="AutoCAD*"
+                         SeriesMin="R25.1"
+                         SeriesMax="R25.1" />
+
+    <ComponentEntry AppName="PyCivil"
+                    AppType="NET"
+                    ModuleName="Contents\PyCivil.Civil3D.dll"
+                    AppDescription="PyCivil runtime host and commands for Civil 3D 2026."
+                    LoadOnCommandInvocation="False"
+                    LoadOnAssembly="False"
+                    LoadOnStart="True" />
+
+  </Components>
+
+</ApplicationPackage>

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>PyCivil.Civil3D</RootNamespace>
+    <AssemblyName>PyCivil.Civil3D</AssemblyName>
+    <AssemblyTitle>PyCivil for Civil 3D 2026</AssemblyTitle>
+    <Description>pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2026.</Description>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <!-- AutoCAD reference unification notes (System.Drawing / Microsoft.VisualBasic) are expected. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <!-- Override with -p:AcadDir="..." if AutoCAD/Civil 3D is installed elsewhere. -->
+    <AcadDir Condition="'$(AcadDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2026\</AcadDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF projects drop the implicit System.IO using (Path clashes with System.Windows.Shapes.Path). -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PyCivil.Core\PyCivil.Core.csproj" />
+    <ProjectReference Include="..\PyCivil.Runtime\PyCivil.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference assemblies only: never copy AutoCAD / Civil 3D DLLs to output. -->
+    <PackageReference Include="AutoCAD.NET" Version="25.1.1" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Civil3D.NET" Version="13.8.1516" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ribbon API (Autodesk.Windows): managed DLLs shipped with AutoCAD 2026, reference only. -->
+    <Reference Include="AdWindows">
+      <HintPath>$(AcadDir)AdWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcWindows">
+      <HintPath>$(AcadDir)AcWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

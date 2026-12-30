@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PyCivil.Runtime</RootNamespace>
+    <AssemblyName>PyCivil.Runtime</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PyCivil.Core\PyCivil.Core.csproj" />
+  </ItemGroup>
+
+</Project>
