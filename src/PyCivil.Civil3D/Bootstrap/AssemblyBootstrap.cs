@@ -31,6 +31,7 @@ internal static class AssemblyBootstrap
         "IronPython",
         "Microsoft.Scripting",
         "Microsoft.Dynamic",
+        "YamlDotNet",
     ];
 
     private static readonly List<AssemblyLoadContext> s_hookedContexts = [];

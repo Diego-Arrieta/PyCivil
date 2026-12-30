@@ -11,6 +11,7 @@ using Autodesk.Civil.ApplicationServices;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
+using PyCivil.Core.Extensions;
 using PyCivil.Runtime;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -222,12 +223,88 @@ public sealed class PyCivilCommands
         }
     }
 
+    [CommandMethod("PYCIVILEXTENSIONS", CommandFlags.Session)]
+    public void ListExtensions()
+    {
+        PyCivilLog.Info("Extensions", "Executed PYCIVILEXTENSIONS");
+
+        string? pluginDir = Path.GetDirectoryName(typeof(PyCivilApp).Assembly.Location);
+        var roots = new List<string>();
+        if (!string.IsNullOrEmpty(pluginDir))
+            roots.Add(Path.Combine(pluginDir, PyCivilConstants.DefaultExtensionsFolderName));
+
+        roots.Add(PyCivilApp.Paths.UserExtensionsDirectory);
+        roots.AddRange(PyCivilApp.Config.ExtensionDirectories);
+
+        string locale = string.IsNullOrWhiteSpace(PyCivilApp.Config.Locale)
+            ? "es_es"
+            : PyCivilApp.Config.Locale;
+
+        ExtensionDiscoveryResult discovery = ExtensionManager.Discover(
+            roots,
+            PyCivilApp.Config,
+            new ExtensionParseOptions
+            {
+                Locale = locale,
+                HostVersionYear = PyCivilConstants.TargetHostYear,
+            });
+
+        PyCivilApp.WriteToEditor($"=== Extensions ({discovery.Extensions.Count}) ===");
+        foreach (ParsedExtension ext in discovery.Extensions)
+        {
+            string status = ext.IsEnabled ? "enabled" : "disabled";
+            PyCivilApp.WriteToEditor(
+                $"  - {ext.Name} [{ext.Kind}, {status}] tabs={ext.Tabs.Count} hooks={ext.Hooks.Count}");
+        }
+
+        int panelCount = discovery.MergedTabs.Sum(t => t.Children.Count);
+        int commandCount = discovery.MergedTabs.Sum(t =>
+            t.Children.Sum(p => CountCommandItems(p.Children)));
+
+        PyCivilApp.WriteToEditor(
+            $"Merged UI: {discovery.MergedTabs.Count} tab(s), {panelCount} panel(s), {commandCount} command(s), {discovery.Hooks.Count} hook(s)");
+
+        foreach (ParsedComponent tab in discovery.MergedTabs)
+        {
+            PyCivilApp.WriteToEditor($"  Tab '{tab.DisplayName}':");
+            foreach (ParsedComponent panel in tab.Children)
+            {
+                PyCivilApp.WriteToEditor(
+                    $"    Panel '{panel.DisplayName}' ({CountCommandItems(panel.Children)} item(s))");
+            }
+        }
+
+        if (discovery.Diagnostics.Count > 0)
+        {
+            PyCivilApp.WriteToEditor($"Diagnostics ({discovery.Diagnostics.Count}):");
+            foreach (ParseDiagnostic diag in discovery.Diagnostics)
+                PyCivilApp.WriteToEditor($"  [{diag.Severity}] {diag.FilePath} ({diag.Line}:{diag.Column}): {diag.Message}");
+        }
+    }
+
     [CommandMethod("PYCIVILRELOAD", CommandFlags.Session)]
     public void ReloadExtensions()
     {
         PyCivilLog.Info("Commands", "Executed PYCIVILRELOAD (placeholder until Phase 4)");
         PyCivilApp.WriteToEditor(
             "Dynamic extension reload will be available in the extension loader phase (Phase 4).");
+    }
+
+    private static int CountCommandItems(IReadOnlyList<ParsedComponent> items)
+    {
+        int count = 0;
+        foreach (ParsedComponent item in items)
+        {
+            if (item.Kind is BundleKind.Separator or BundleKind.Slideout || item.IsExcludedByLayout)
+                continue;
+
+            if (BundleKindResolver.IsContainer(item.Kind))
+                count += CountCommandItems(item.Children);
+            else
+                count++;
+        }
+
+        return count;
     }
 
     private static string? PromptForScriptPath(Editor editor)

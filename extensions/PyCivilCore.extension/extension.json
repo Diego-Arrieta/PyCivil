@@ -1,0 +1,8 @@
+{
+  "name": "PyCivil Core",
+  "description": "Core ribbon tab and built-in tools for PyCivil in Autodesk Civil 3D 2026.",
+  "author": "Diego-Arrieta",
+  "url": "https://github.com/Diego-Arrieta/PyCivil",
+  "type": "extension",
+  "min_c3d_ver": 2026
+}
