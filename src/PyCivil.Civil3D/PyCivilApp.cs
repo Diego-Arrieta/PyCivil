@@ -1,5 +1,6 @@
 using Autodesk.AutoCAD.Runtime;
 using PyCivil.Civil3D.Bootstrap;
+using PyCivil.Civil3D.Session;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
@@ -20,6 +21,7 @@ public sealed class PyCivilApp : IExtensionApplication
     internal static PyCivilConfigStore ConfigStore { get; private set; } = new();
     internal static PyCivilConfig Config { get; private set; } = PyCivilConfig.CreateDefault();
     internal static IronPythonEngine ScriptEngine { get; private set; } = new();
+    internal static SessionManager Session { get; private set; } = new();
 
     public void Initialize()
     {
@@ -52,14 +54,23 @@ public sealed class PyCivilApp : IExtensionApplication
 
         foreach (string warning in configWarnings)
             PyCivilLog.Warn("Config", warning, notifyEditor: true);
+
+        Session = new SessionManager();
+        Session.Initialize();
     }
 
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        Session.Terminate();
         ScriptEngine.Dispose();
         AssemblyBootstrap.Uninstall();
         PyCivilLog.Shutdown();
+    }
+
+    internal static void RefreshConfig()
+    {
+        Config = ConfigStore.LoadOrCreate(msg => PyCivilLog.Warn("Config", msg, notifyEditor: true));
     }
 
     internal static void WriteToEditor(string message)

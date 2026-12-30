@@ -1,0 +1,268 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.Civil.ApplicationServices;
+using PyCivil.Core;
+using PyCivil.Core.Diagnostics;
+using PyCivil.Core.Extensions;
+using PyCivil.Runtime;
+using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+
+namespace PyCivil.Civil3D.Execution;
+
+/// <summary>
+/// Centralized runner bridging PyCivil execution requests to <see cref="PyCivilApp.ScriptEngine"/>.
+/// </summary>
+internal static class ScriptRunner
+{
+    private static readonly HashSet<string> HostAssemblyNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "accoremgd",
+        "acdbmgd",
+        "acmgd",
+        "AeccDbMgd",
+        "AeccPressurePipesMgd",
+        "AdWindows",
+        "AcWindows",
+    };
+
+    public static ScriptExecutionResult RunRequest(ScriptExecutionRequest request, Document? activeDoc)
+    {
+        EngineDirective? engineDirective = request.Component.Engine;
+        bool persistent = engineDirective?.Persistent ?? PyCivilApp.Config.PersistentEngine;
+
+        var context = new ScriptExecutionContext
+        {
+            ScriptPath = Path.GetFullPath(request.ScriptPath),
+            CommandName = request.Component.Name,
+            CommandUniqueId = request.Component.UniqueId,
+            CommandDirectory = request.Component.DirectoryPath,
+            ExtensionRoot = request.ExtensionRoot,
+            SearchPaths = request.LibraryPaths,
+            IsShiftClick = request.IsShiftClick,
+            IsDebugMode = request.IsDebugMode || PyCivilApp.Config.DebugMode,
+            CleanEngine = engineDirective?.Clean ?? false,
+            FullFrame = engineDirective?.FullFrame ?? false,
+            PersistentEngine = persistent,
+            ReferencedAssemblies = CollectHostAssemblies(),
+            Variables = BuildHostVariables(activeDoc, request.Component, request.RunSelfInit),
+        };
+
+        return ExecuteAndReport(context, activeDoc);
+    }
+
+    public static ScriptExecutionResult RunFilePath(
+        string scriptPath,
+        Document? activeDoc,
+        string? commandName = null,
+        string? extensionRoot = null,
+        IReadOnlyList<string>? extraSearchPaths = null)
+    {
+        string fullPath = Path.GetFullPath(scriptPath);
+        var context = new ScriptExecutionContext
+        {
+            ScriptPath = fullPath,
+            CommandName = commandName ?? Path.GetFileNameWithoutExtension(fullPath),
+            ExtensionRoot = extensionRoot,
+            SearchPaths = extraSearchPaths ?? [],
+            IsDebugMode = PyCivilApp.Config.DebugMode,
+            PersistentEngine = PyCivilApp.Config.PersistentEngine,
+            ReferencedAssemblies = CollectHostAssemblies(),
+            Variables = BuildHostVariables(activeDoc, component: null, isSelfInit: false),
+        };
+
+        return ExecuteAndReport(context, activeDoc);
+    }
+
+    public static void RunStartupScript(ParsedExtension extension, IReadOnlyList<string> libraryPaths)
+    {
+        if (string.IsNullOrWhiteSpace(extension.StartupScriptPath) || !File.Exists(extension.StartupScriptPath))
+            return;
+
+        try
+        {
+            Document? activeDoc = TryGetActiveDocument();
+            var context = new ScriptExecutionContext
+            {
+                ScriptPath = extension.StartupScriptPath,
+                CommandName = $"{extension.DisplayName}.startup",
+                CommandUniqueId = $"{extension.DisplayName}.__startup__",
+                CommandDirectory = extension.DirectoryPath,
+                ExtensionRoot = extension.DirectoryPath,
+                SearchPaths = libraryPaths,
+                IsDebugMode = PyCivilApp.Config.DebugMode,
+                PersistentEngine = PyCivilApp.Config.PersistentEngine,
+                ReferencedAssemblies = CollectHostAssemblies(),
+                Variables = BuildHostVariables(activeDoc, component: null, isSelfInit: false),
+            };
+
+            PyCivilLog.Info("Startup", $"Running startup script '{extension.StartupScriptPath}'");
+            ScriptExecutionResult result = PyCivilApp.ScriptEngine.ExecuteFile(context);
+            ReportOutput(result, activeDoc);
+            if (!result.Success)
+            {
+                PyCivilLog.Error(
+                    "Startup",
+                    $"Startup script for '{extension.Name}' failed (exit {result.ExitCode}).\n{result.FormattedError}",
+                    result.Exception,
+                    notifyEditor: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            PyCivilLog.Error("Startup", $"Unhandled error running startup.py for '{extension.Name}'.", ex, notifyEditor: true);
+        }
+    }
+
+    public static void TryRunSmartButtonInit(
+        ParsedComponent component,
+        ParsedExtension extension,
+        IReadOnlyList<string> libraryPaths)
+    {
+        if (component.Kind != BundleKind.SmartButton ||
+            string.IsNullOrWhiteSpace(component.ScriptPath) ||
+            !File.Exists(component.ScriptPath))
+        {
+            return;
+        }
+
+        try
+        {
+            string source = File.ReadAllText(component.ScriptPath);
+            if (!source.Contains("def __selfinit__", StringComparison.Ordinal))
+                return;
+
+            Document? activeDoc = TryGetActiveDocument();
+            string wrapperCode = string.Concat(
+                source,
+                "\n\nif '__selfinit__' in globals() and callable(__selfinit__):\n",
+                "    __selfinit__(__bundle__)\n");
+
+            var context = new ScriptExecutionContext
+            {
+                ScriptPath = component.ScriptPath,
+                CommandName = $"{component.Name}.__selfinit__",
+                CommandUniqueId = component.UniqueId,
+                CommandDirectory = component.DirectoryPath,
+                ExtensionRoot = extension.DirectoryPath,
+                SearchPaths = libraryPaths,
+                IsDebugMode = PyCivilApp.Config.DebugMode,
+                PersistentEngine = PyCivilApp.Config.PersistentEngine,
+                ReferencedAssemblies = CollectHostAssemblies(),
+                Variables = BuildHostVariables(activeDoc, component, isSelfInit: true),
+            };
+
+            ScriptExecutionResult result = PyCivilApp.ScriptEngine.ExecuteCode(wrapperCode, context);
+            if (!result.Success)
+            {
+                PyCivilLog.Warn(
+                    "SmartButton",
+                    $"__selfinit__ failed for '{component.UniqueId}': {result.FormattedError}",
+                    result.Exception);
+            }
+        }
+        catch (Exception ex)
+        {
+            PyCivilLog.Warn("SmartButton", $"Could not run __selfinit__ for '{component.UniqueId}'.", ex);
+        }
+    }
+
+    private static ScriptExecutionResult ExecuteAndReport(ScriptExecutionContext context, Document? activeDoc)
+    {
+        PyCivilLog.Info("Runtime", $"Executing '{context.CommandName}' ({context.ScriptPath})");
+        ScriptExecutionResult result = PyCivilApp.ScriptEngine.ExecuteFile(context);
+        ReportOutput(result, activeDoc);
+
+        if (!result.Success)
+        {
+            string errorText = string.IsNullOrWhiteSpace(result.FormattedError)
+                ? result.StandardError
+                : result.FormattedError;
+
+            PyCivilLog.Error(
+                "Runtime",
+                $"Script '{context.CommandName}' failed (exit {result.ExitCode}).\n{errorText}",
+                result.Exception);
+
+            WriteErrorLine(activeDoc, $"[ERROR] Script '{context.CommandName}' failed (exit {result.ExitCode}):\n{errorText}");
+            return result;
+        }
+
+        PyCivilLog.Info("Runtime", $"Script '{context.CommandName}' completed in {result.Elapsed.TotalMilliseconds:F1} ms.");
+        return result;
+    }
+
+    private static void ReportOutput(ScriptExecutionResult result, Document? activeDoc)
+    {
+        if (string.IsNullOrEmpty(result.StandardOutput))
+            return;
+
+        string normalized = result.StandardOutput.Replace("\r\n", "\n").TrimEnd('\n');
+        foreach (string line in normalized.Split('\n'))
+        {
+            if (activeDoc is not null)
+                activeDoc.Editor.WriteMessage($"\n{line}");
+            else
+                PyCivilApp.WriteToEditor(line);
+        }
+    }
+
+    private static void WriteErrorLine(Document? activeDoc, string message)
+    {
+        if (activeDoc is not null)
+            activeDoc.Editor.WriteMessage($"\n[PyCivil]{message}");
+        else
+            PyCivilApp.WriteToEditor(message);
+    }
+
+    private static Dictionary<string, object?> BuildHostVariables(
+        Document? activeDoc,
+        ParsedComponent? component,
+        bool isSelfInit) =>
+        new()
+        {
+            ["__acad_doc__"] = activeDoc,
+            ["__db__"] = activeDoc?.Database,
+            ["__ed__"] = activeDoc?.Editor,
+            ["__civil__"] = TryGetCivilDocument(),
+            ["__pycivil_version__"] = PyCivilConstants.GetVersion(),
+            ["__bundle__"] = component,
+            ["__selfinit_phase__"] = isSelfInit,
+        };
+
+    private static IReadOnlyList<Assembly> CollectHostAssemblies() =>
+        AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a =>
+            {
+                string? name = a.GetName().Name;
+                return name is not null && HostAssemblyNames.Contains(name);
+            })
+            .ToArray();
+
+    private static Document? TryGetActiveDocument()
+    {
+        try
+        {
+            return AcadApp.DocumentManager.MdiActiveDocument;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    internal static object? TryGetCivilDocument()
+    {
+        try
+        {
+            return GetCivilDocumentCore();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static object? GetCivilDocumentCore() => CivilApplication.ActiveDocument;
+}

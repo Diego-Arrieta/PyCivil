@@ -1,0 +1,323 @@
+using System.Diagnostics;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.Windows;
+using PyCivil.Civil3D.Execution;
+using PyCivil.Civil3D.Ribbon;
+using PyCivil.Core;
+using PyCivil.Core.Diagnostics;
+using PyCivil.Core.Extensions;
+using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+
+namespace PyCivil.Civil3D.Session;
+
+/// <summary>
+/// Manages PyCivil's live extension session, ribbon lifecycle, workspace persistence, and hot-reload.
+/// </summary>
+internal sealed class SessionManager
+{
+    private readonly Dictionary<string, (ParsedComponent Component, ParsedExtension Extension)> _commandIndex =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, (ParsedComponent Component, ParsedExtension Extension)> _nameIndex =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private bool _eventsHooked;
+    private bool _awaitingRibbon;
+
+    public PendingCommandQueue CommandQueue { get; } = new();
+    public RibbonBuilder RibbonBuilder { get; } = new();
+    public ExtensionDiscoveryResult CurrentDiscovery { get; private set; } = new();
+
+    public void Initialize()
+    {
+        HookHostEvents();
+
+        if (PyCivilApp.Config.ReloadOnStartup)
+            Reload(isStartup: true);
+    }
+
+    public void Reload(bool isStartup = false)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        CommandQueue.Clear();
+
+        if (!isStartup)
+        {
+            PyCivilApp.RefreshConfig();
+            PyCivilApp.ScriptEngine.ClearCache();
+            RibbonBuilder.RemoveOwnedTabs();
+        }
+
+        IReadOnlyList<string> roots = GetExtensionRoots();
+        string locale = string.IsNullOrWhiteSpace(PyCivilApp.Config.Locale)
+            ? "es_es"
+            : PyCivilApp.Config.Locale;
+
+        ExtensionDiscoveryResult discovery = ExtensionManager.Discover(
+            roots,
+            PyCivilApp.Config,
+            new ExtensionParseOptions
+            {
+                Locale = locale,
+                HostVersionYear = PyCivilConstants.TargetHostYear,
+            });
+
+        CurrentDiscovery = discovery;
+        RebuildCommandIndex(discovery);
+
+        bool ribbonInstalled = RibbonBuilder.InstallTabs(
+            discovery.MergedTabs,
+            ResolveExtensionForComponent,
+            discovery.LibraryPaths,
+            CommandQueue);
+
+        if (!ribbonInstalled)
+            EnsureItemInitializedHooked();
+
+        // Execute startup.py and .smartbutton __selfinit__ hooks for enabled extensions.
+        foreach (ParsedExtension extension in discovery.Extensions.Where(e => e.IsEnabled))
+        {
+            ScriptRunner.RunStartupScript(extension, discovery.LibraryPaths);
+            RunSmartButtonInitializers(extension, discovery.LibraryPaths);
+        }
+
+        stopwatch.Stop();
+
+        int extCount = discovery.Extensions.Count(e => e.IsEnabled);
+        int tabCount = discovery.MergedTabs.Count;
+        int panelCount = discovery.MergedTabs.Sum(t => t.Children.Count);
+        int cmdCount = discovery.MergedTabs.Sum(t => t.Children.Sum(p => CountVisibleItems(p.Children)));
+
+        string verb = isStartup ? "Loaded" : "Reloaded";
+        PyCivilLog.Info(
+            "Session",
+            $"{verb} {extCount} extension(s), {tabCount} tab(s), {panelCount} panel(s), {cmdCount} item(s) in {stopwatch.ElapsedMilliseconds} ms.",
+            notifyEditor: true);
+
+        foreach (ParseDiagnostic diag in discovery.Diagnostics)
+        {
+            PyCivilLog.Warn(
+                "Extensions",
+                $"[{diag.Severity}] {diag.FilePath} ({diag.Line}:{diag.Column}): {diag.Message}");
+        }
+    }
+
+    public bool TryResolveCommand(string idOrName, out ScriptExecutionRequest? request)
+    {
+        request = null;
+        if (string.IsNullOrWhiteSpace(idOrName))
+            return false;
+
+        string key = idOrName.Trim();
+        if (!_commandIndex.TryGetValue(key, out (ParsedComponent Component, ParsedExtension Extension) entry) &&
+            !_nameIndex.TryGetValue(key, out entry))
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(entry.Component.ScriptPath))
+            return false;
+
+        request = new ScriptExecutionRequest
+        {
+            Component = entry.Component,
+            ExtensionRoot = entry.Extension.DirectoryPath,
+            ScriptPath = entry.Component.ScriptPath,
+            IsDebugMode = PyCivilApp.Config.DebugMode,
+            LibraryPaths = CurrentDiscovery.LibraryPaths,
+        };
+        return true;
+    }
+
+    public void Terminate()
+    {
+        UnhookHostEvents();
+        RibbonBuilder.RemoveOwnedTabs();
+        CommandQueue.Clear();
+    }
+
+    internal static IReadOnlyList<string> GetExtensionRoots()
+    {
+        var roots = new List<string>();
+        string? pluginDir = Path.GetDirectoryName(typeof(PyCivilApp).Assembly.Location);
+        if (!string.IsNullOrEmpty(pluginDir))
+            roots.Add(Path.Combine(pluginDir, PyCivilConstants.DefaultExtensionsFolderName));
+
+        roots.Add(PyCivilApp.Paths.UserExtensionsDirectory);
+        roots.AddRange(PyCivilApp.Config.ExtensionDirectories);
+        return roots;
+    }
+
+    internal static int CountVisibleItems(IReadOnlyList<ParsedComponent> items)
+    {
+        int count = 0;
+        foreach (ParsedComponent item in items)
+        {
+            if (item.Kind is BundleKind.Separator or BundleKind.Slideout or BundleKind.NoButton ||
+                item.IsExcludedByLayout)
+            {
+                continue;
+            }
+
+            if (BundleKindResolver.IsContainer(item.Kind))
+                count += CountVisibleItems(item.Children);
+            else
+                count++;
+        }
+
+        return count;
+    }
+
+    private void RebuildCommandIndex(ExtensionDiscoveryResult discovery)
+    {
+        _commandIndex.Clear();
+        _nameIndex.Clear();
+
+        foreach (ParsedExtension ext in discovery.Extensions.Where(e => e.IsEnabled))
+        {
+            foreach (ParsedComponent tab in ext.Tabs)
+                IndexRecursive(tab.Children, ext);
+        }
+    }
+
+    private void IndexRecursive(IReadOnlyList<ParsedComponent> components, ParsedExtension extension)
+    {
+        foreach (ParsedComponent comp in components)
+        {
+            if (comp.Kind is BundleKind.PushButton or BundleKind.SmartButton or BundleKind.UrlButton or BundleKind.LinkButton)
+            {
+                _commandIndex[comp.UniqueId] = (comp, extension);
+                _nameIndex.TryAdd(comp.Name, (comp, extension));
+            }
+
+            if (comp.Children.Count > 0)
+                IndexRecursive(comp.Children, extension);
+        }
+    }
+
+    private ParsedExtension? ResolveExtensionForComponent(ParsedComponent component) =>
+        _commandIndex.TryGetValue(component.UniqueId, out (ParsedComponent Component, ParsedExtension Extension) entry)
+            ? entry.Extension
+            : null;
+
+    private static void RunSmartButtonInitializers(ParsedExtension extension, IReadOnlyList<string> libraryPaths)
+    {
+        foreach (ParsedComponent tab in extension.Tabs)
+            RunSmartButtonsRecursive(tab.Children, extension, libraryPaths);
+    }
+
+    private static void RunSmartButtonsRecursive(
+        IReadOnlyList<ParsedComponent> components,
+        ParsedExtension extension,
+        IReadOnlyList<string> libraryPaths)
+    {
+        foreach (ParsedComponent comp in components)
+        {
+            if (comp.Kind == BundleKind.SmartButton)
+                ScriptRunner.TryRunSmartButtonInit(comp, extension, libraryPaths);
+
+            if (comp.Children.Count > 0)
+                RunSmartButtonsRecursive(comp.Children, extension, libraryPaths);
+        }
+    }
+
+    private void HookHostEvents()
+    {
+        if (_eventsHooked)
+            return;
+
+        _eventsHooked = true;
+        try
+        {
+            AcadApp.SystemVariableChanged += OnSystemVariableChanged;
+        }
+        catch
+        {
+            // Headless hosts may not raise system variable events.
+        }
+    }
+
+    private void EnsureItemInitializedHooked()
+    {
+        if (_awaitingRibbon)
+            return;
+
+        try
+        {
+            ComponentManager.ItemInitialized += OnRibbonItemInitialized;
+            _awaitingRibbon = true;
+        }
+        catch
+        {
+            // No GUI ribbon in accoreconsole.exe.
+        }
+    }
+
+    private void UnhookHostEvents()
+    {
+        if (!_eventsHooked)
+            return;
+
+        _eventsHooked = false;
+        try
+        {
+            AcadApp.SystemVariableChanged -= OnSystemVariableChanged;
+        }
+        catch
+        {
+            // Ignore shutdown errors.
+        }
+
+        if (_awaitingRibbon)
+        {
+            try
+            {
+                ComponentManager.ItemInitialized -= OnRibbonItemInitialized;
+            }
+            catch
+            {
+                // Ignore shutdown errors.
+            }
+
+            _awaitingRibbon = false;
+        }
+    }
+
+    private void OnRibbonItemInitialized(object? sender, RibbonItemEventArgs e)
+    {
+        try
+        {
+            if (ComponentManager.Ribbon is null)
+                return;
+
+            ComponentManager.ItemInitialized -= OnRibbonItemInitialized;
+            _awaitingRibbon = false;
+            RibbonBuilder.EnsureTabsInstalled();
+        }
+        catch
+        {
+            // Keep host startup resilient.
+        }
+    }
+
+    private void OnSystemVariableChanged(object? sender, SystemVariableChangedEventArgs e)
+    {
+        if (!string.Equals(e.Name, "WSCURRENT", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            if (string.Equals(e.Name, "COLORTHEME", StringComparison.OrdinalIgnoreCase))
+                RibbonBuilder.RemoveOwnedTabs();
+
+            RibbonBuilder.EnsureTabsInstalled();
+        }
+        catch (Exception ex)
+        {
+            PyCivilLog.Warn("Ribbon", $"Could not restore PyCivil tabs after '{e.Name}' changed.", ex);
+        }
+    }
+}
