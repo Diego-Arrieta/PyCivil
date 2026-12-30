@@ -2,10 +2,12 @@
   <Folder Name="/src/">
     <Project Path="src/PyCivil.Core/PyCivil.Core.csproj" />
     <Project Path="src/PyCivil.Runtime/PyCivil.Runtime.csproj" />
+    <Project Path="src/PyCivil.UI/PyCivil.UI.csproj" />
     <Project Path="src/PyCivil.Civil3D/PyCivil.Civil3D.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PyCivil.Core.Tests/PyCivil.Core.Tests.csproj" />
     <Project Path="tests/PyCivil.Runtime.Tests/PyCivil.Runtime.Tests.csproj" />
+    <Project Path="tests/PyCivil.UI.Tests/PyCivil.UI.Tests.csproj" />
   </Folder>
 </Solution>
