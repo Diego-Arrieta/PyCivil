@@ -444,13 +444,16 @@ public sealed class IronPythonReplSession : IDisposable
             return configured;
 
         string baseDir = Path.GetDirectoryName(typeof(IronPythonReplSession).Assembly.Location) ?? AppContext.BaseDirectory;
+        string? parentDir = Path.GetDirectoryName(baseDir);
         string[] candidates =
         [
             Path.Combine(baseDir, "lib", "ironpython-stdlib.zip"),
             Path.Combine(baseDir, "lib"),
+            parentDir is not null ? Path.Combine(parentDir, "lib", "ironpython-stdlib.zip") : string.Empty,
+            parentDir is not null ? Path.Combine(parentDir, "lib") : string.Empty,
         ];
 
-        return candidates.FirstOrDefault(p => File.Exists(p) || Directory.Exists(p));
+        return candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && (File.Exists(p) || Directory.Exists(p)));
     }
 
     private static string? ResolvePyCivilLibPath(string? configured)

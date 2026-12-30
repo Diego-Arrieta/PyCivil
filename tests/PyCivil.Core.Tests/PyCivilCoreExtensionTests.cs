@@ -5,8 +5,11 @@ namespace PyCivil.Core.Tests;
 
 public sealed class PyCivilCoreExtensionTests
 {
-    [Fact]
-    public void RepositoryStarterExtension_ParsesWithZeroDiagnostics()
+    [Theory]
+    [InlineData(2025)]
+    [InlineData(2026)]
+    [InlineData(2027)]
+    public void RepositoryStarterExtension_ParsesWithZeroDiagnostics(int hostYear)
     {
         string repoRoot = FindRepoRoot();
         string extDir = Path.Combine(repoRoot, "extensions", "PyCivilCore.extension");
@@ -14,7 +17,7 @@ public sealed class PyCivilCoreExtensionTests
 
         ParsedExtension ext = ExtensionParser.ParseExtension(
             extDir,
-            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = hostYear });
 
         Assert.True(ext.IsEnabled);
         Assert.Empty(ext.Diagnostics);
@@ -36,8 +39,11 @@ public sealed class PyCivilCoreExtensionTests
         AssertAllButtonsHaveIcons(panel.Children);
     }
 
-    [Fact]
-    public void RepositoryToolsExtension_ParsesWithZeroDiagnostics()
+    [Theory]
+    [InlineData(2025)]
+    [InlineData(2026)]
+    [InlineData(2027)]
+    public void RepositoryToolsExtension_ParsesWithZeroDiagnostics(int hostYear)
     {
         string repoRoot = FindRepoRoot();
         string extDir = Path.Combine(repoRoot, "extensions", "PyCivilTools.extension");
@@ -45,7 +51,7 @@ public sealed class PyCivilCoreExtensionTests
 
         ParsedExtension ext = ExtensionParser.ParseExtension(
             extDir,
-            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = hostYear });
 
         Assert.True(ext.IsEnabled);
         Assert.Empty(ext.Diagnostics);
@@ -85,8 +91,11 @@ public sealed class PyCivilCoreExtensionTests
         }
     }
 
-    [Fact]
-    public void RepositoryExampleExtension_ParsesWithZeroDiagnostics()
+    [Theory]
+    [InlineData(2025)]
+    [InlineData(2026)]
+    [InlineData(2027)]
+    public void RepositoryExampleExtension_ParsesWithZeroDiagnostics(int hostYear)
     {
         string repoRoot = FindRepoRoot();
         string extDir = Path.Combine(repoRoot, "examples", "PyCivilExamples.extension");
@@ -94,7 +103,7 @@ public sealed class PyCivilCoreExtensionTests
 
         ParsedExtension ext = ExtensionParser.ParseExtension(
             extDir,
-            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = hostYear });
 
         Assert.True(ext.IsEnabled);
         Assert.Empty(ext.Diagnostics);

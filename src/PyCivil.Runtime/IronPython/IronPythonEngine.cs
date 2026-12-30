@@ -402,15 +402,20 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
         if (baseDir is null)
             return null;
 
+        string? parentDir = Path.GetDirectoryName(baseDir);
         string[] candidates =
         [
             Path.Combine(baseDir, "lib", "ironpython-stdlib.zip"),
             Path.Combine(baseDir, "ironpython-stdlib.zip"),
             Path.Combine(baseDir, "lib", "stdlib"),
             Path.Combine(baseDir, "Lib"),
+            parentDir is not null ? Path.Combine(parentDir, "lib", "ironpython-stdlib.zip") : string.Empty,
+            parentDir is not null ? Path.Combine(parentDir, "lib", "stdlib") : string.Empty,
+            parentDir is not null ? Path.Combine(parentDir, "lib") : string.Empty,
         ];
 
-        return candidates.FirstOrDefault(path => File.Exists(path) || Directory.Exists(path));
+        return candidates.FirstOrDefault(path =>
+            !string.IsNullOrEmpty(path) && (File.Exists(path) || Directory.Exists(path)));
     }
 
     private static string? ResolvePyCivilLibPath(string? configured)
@@ -422,8 +427,14 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
         if (baseDir is null)
             return null;
 
-        string candidate = Path.Combine(baseDir, "pycivillib");
-        return Directory.Exists(candidate) ? candidate : null;
+        string? parentDir = Path.GetDirectoryName(baseDir);
+        string[] candidates =
+        [
+            Path.Combine(baseDir, "pycivillib"),
+            parentDir is not null ? Path.Combine(parentDir, "pycivillib") : string.Empty,
+        ];
+
+        return candidates.FirstOrDefault(path => !string.IsNullOrEmpty(path) && Directory.Exists(path));
     }
 
     private static string? GetRuntimeDirectory()

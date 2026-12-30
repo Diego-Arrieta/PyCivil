@@ -64,7 +64,7 @@ internal sealed class SessionManager
             new ExtensionParseOptions
             {
                 Locale = locale,
-                HostVersionYear = PyCivilConstants.TargetHostYear,
+                HostVersionYear = PyCivilApp.HostYear,
             });
 
         CurrentDiscovery = discovery;
@@ -264,12 +264,30 @@ internal sealed class SessionManager
     internal static IReadOnlyList<string> GetExtensionRoots()
     {
         var roots = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void AddRoot(string candidate)
+        {
+            if (string.IsNullOrWhiteSpace(candidate))
+                return;
+
+            string full = Path.GetFullPath(candidate);
+            if (seen.Add(full))
+                roots.Add(full);
+        }
+
         string? pluginDir = Path.GetDirectoryName(typeof(PyCivilApp).Assembly.Location);
         if (!string.IsNullOrEmpty(pluginDir))
-            roots.Add(Path.Combine(pluginDir, PyCivilConstants.DefaultExtensionsFolderName));
+        {
+            AddRoot(Path.Combine(pluginDir, PyCivilConstants.DefaultExtensionsFolderName));
+            string? parentDir = Path.GetDirectoryName(pluginDir);
+            if (!string.IsNullOrEmpty(parentDir))
+                AddRoot(Path.Combine(parentDir, PyCivilConstants.DefaultExtensionsFolderName));
+        }
 
-        roots.Add(PyCivilApp.Paths.UserExtensionsDirectory);
-        roots.AddRange(PyCivilApp.Config.ExtensionDirectories);
+        AddRoot(PyCivilApp.Paths.UserExtensionsDirectory);
+        foreach (string extra in PyCivilApp.Config.ExtensionDirectories)
+            AddRoot(extra);
         return roots;
     }
 

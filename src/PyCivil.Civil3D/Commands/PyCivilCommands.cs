@@ -65,7 +65,7 @@ public sealed class PyCivilCommands
 
         PyCivilLog.Info("Commands", "Executed PYCIVILINFO");
         PyCivilApp.WriteToEditor($"=== {PyCivilConstants.ProductName} v{version} ===");
-        PyCivilApp.WriteToEditor($"Host: {PyCivilConstants.TargetHost}");
+        PyCivilApp.WriteToEditor($"Host: {PyCivilApp.HostDisplayName} (supported: {PyCivilConstants.TargetHost})");
         PyCivilApp.WriteToEditor($"Runtime: {runtime}");
         PyCivilApp.WriteToEditor($"Script Engine: {PyCivilApp.ScriptEngine.EngineName}");
         PyCivilApp.WriteToEditor($"StdLib: {PyCivilApp.ScriptEngine.StdLibPath ?? "(not found)"}");
@@ -260,7 +260,7 @@ public sealed class PyCivilCommands
                 new ExtensionParseOptions
                 {
                     Locale = locale,
-                    HostVersionYear = PyCivilConstants.TargetHostYear,
+                    HostVersionYear = PyCivilApp.HostYear,
                 });
         }
 

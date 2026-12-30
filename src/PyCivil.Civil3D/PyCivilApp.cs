@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
@@ -47,6 +48,23 @@ public sealed class PyCivilApp : IExtensionApplication
         linkHandler: SelectionZoomBridge.HandleLinkClick,
         ownerHandleProvider: TryGetMainWindowHandle,
         darkThemeProvider: RibbonIconLoader.IsDarkTheme);
+
+    internal static int HostYear
+    {
+        get
+        {
+            try
+            {
+                return HostVersionInfo.ResolveYearFromAutoCadVersion(AcadApp.Version, PyCivilConstants.TargetHostYear);
+            }
+            catch
+            {
+                return PyCivilConstants.TargetHostYear;
+            }
+        }
+    }
+
+    internal static string HostDisplayName => HostVersionInfo.FormatHostName(HostYear);
 
     internal static bool IsGuiSession
     {
@@ -99,7 +117,7 @@ public sealed class PyCivilApp : IExtensionApplication
             string version = PyCivilConstants.GetVersion();
             PyCivilLog.Info(
                 "Startup",
-                $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10 / {s_scriptEngine.EngineName}). Config='{s_configStore.SettingsFilePath}'",
+                $"Initialized v{version} ({HostDisplayName} / {RuntimeInformation.FrameworkDescription} / {s_scriptEngine.EngineName}). Config='{s_configStore.SettingsFilePath}'",
                 notifyEditor: true);
 
             foreach (string warning in configWarnings)

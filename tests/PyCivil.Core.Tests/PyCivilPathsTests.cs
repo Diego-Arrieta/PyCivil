@@ -26,7 +26,9 @@ public sealed class PyCivilPathsTests
     public void Constants_MatchConfiguredTargetAndSuffixes()
     {
         Assert.Equal("PyCivil", PyCivilConstants.ProductName);
-        Assert.Equal("Civil 3D 2026", PyCivilConstants.TargetHost);
+        Assert.Equal("Civil 3D 2025-2027", PyCivilConstants.TargetHost);
+        Assert.Equal(2025, PyCivilConstants.MinSupportedHostYear);
+        Assert.Equal(2027, PyCivilConstants.MaxSupportedHostYear);
         Assert.Equal("IronPython 3", PyCivilConstants.PythonEngineName);
         Assert.Equal(".extension", PyCivilConstants.ExtensionSuffix);
         Assert.Equal(".tab", PyCivilConstants.TabSuffix);

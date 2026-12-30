@@ -10,10 +10,16 @@ public static class PyCivilConstants
     /// <summary>Product display name.</summary>
     public const string ProductName = "PyCivil";
 
-    /// <summary>Target Autodesk host application.</summary>
-    public const string TargetHost = "Civil 3D 2026";
+    /// <summary>Target Autodesk host application range.</summary>
+    public const string TargetHost = HostVersionInfo.SupportedHostRange;
 
-    /// <summary>Target Autodesk host release year.</summary>
+    /// <summary>Minimum supported Autodesk host release year.</summary>
+    public const int MinSupportedHostYear = HostVersionInfo.MinSupportedHostYear;
+
+    /// <summary>Maximum supported Autodesk host release year.</summary>
+    public const int MaxSupportedHostYear = HostVersionInfo.MaxSupportedHostYear;
+
+    /// <summary>Default Autodesk host release year used when host version cannot be queried.</summary>
     public const int TargetHostYear = 2026;
 
     /// <summary>Embedded Python engine identifier.</summary>
