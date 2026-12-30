@@ -1,0 +1,134 @@
+using PyCivil.Runtime.IronPython;
+using Xunit;
+
+namespace PyCivil.Runtime.Tests;
+
+public sealed class PyCivilLibraryTests : IDisposable
+{
+    private readonly IronPythonEngine _engine = new();
+    private readonly string _tempDir;
+
+    public PyCivilLibraryTests()
+    {
+        _tempDir = Path.Combine(Path.GetTempPath(), $"PyCivilLibTests-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(_tempDir);
+    }
+
+    [Fact]
+    public void CoreUtils_PyUtils_And_CivilGeomUnits_Work()
+    {
+        const string code = """
+            from pycivil.coreutils import pyutils
+            from pycivil.civil import geom, units
+
+            assert pyutils.flatten([1, [2, (3, 4)], 5]) == [1, 2, 3, 4, 5]
+            assert list(pyutils.chunks([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]]
+            assert pyutils.safe_float("12.5") == 12.5
+            assert pyutils.safe_float("bad", 9.0) == 9.0
+            assert pyutils.safe_int("42") == 42
+            assert pyutils.format_station(1234.5) == "1+234.50"
+            assert units.format_station(-15.25) == "-0+015.25"
+
+            p1 = geom.pt3d(0, 0, 0)
+            p2 = geom.pt3d(3, 4, 12)
+            assert abs(geom.distance_2d(p1, p2) - 5.0) < 1e-9
+            assert abs(geom.distance_3d(p1, p2) - 13.0) < 1e-9
+            mid = geom.midpoint(p1, p2)
+            assert abs(mid.X - 1.5) < 1e-9 and abs(mid.Z - 6.0) < 1e-9
+            assert abs(units.feet_to_meters(units.meters_to_feet(100.0)) - 100.0) < 1e-9
+            print("OK")
+            """;
+
+        ScriptExecutionResult result = _engine.ExecuteCode(
+            code,
+            new ScriptExecutionContext { ScriptPath = "<lib-utils>", CommandName = "LibUtils" });
+
+        Assert.True(result.Success, result.FormattedError);
+        Assert.Contains("OK", result.StandardOutput);
+    }
+
+    [Fact]
+    public void EnvVars_PersistAcrossScriptInvocations()
+    {
+        var sharedStore = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+        ScriptExecutionResult write = _engine.ExecuteCode(
+            "from pycivil import script\nscript.set_envvar('token', 'abc-123')",
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<env-write>",
+                CommandName = "EnvWrite",
+                BuiltinVariables = new Dictionary<string, object?> { ["__pycivil_envvars__"] = sharedStore },
+            });
+
+        ScriptExecutionResult read = _engine.ExecuteCode(
+            "from pycivil import script\nprint(script.get_envvar('token', 'missing'))",
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<env-read>",
+                CommandName = "EnvRead",
+                BuiltinVariables = new Dictionary<string, object?> { ["__pycivil_envvars__"] = sharedStore },
+            });
+
+        Assert.True(write.Success, write.FormattedError);
+        Assert.True(read.Success, read.FormattedError);
+        Assert.Contains("abc-123", read.StandardOutput);
+    }
+
+    [Fact]
+    public void UserConfig_And_ScriptJsonCsvHelpers_RoundTrip()
+    {
+        string cfgPath = Path.Combine(_tempDir, "script_cfg.json");
+        string jsonPath = Path.Combine(_tempDir, "data.json");
+        string csvPath = Path.Combine(_tempDir, "table.csv");
+
+        const string code = """
+            from pycivil import script
+            from pycivil.userconfig import ScriptConfigStore
+
+            store = ScriptConfigStore(cfg_path)
+            sec = store.get_section("my_tool")
+            sec.tolerance = 0.05
+            sec.set_option("layer", "ROAD")
+            store.save_changes()
+
+            reloaded = ScriptConfigStore(cfg_path)
+            assert reloaded.get_section("my_tool").tolerance == 0.05
+            assert reloaded.get_section("my_tool").get_option("layer") == "ROAD"
+
+            script.dump_json({"ok": True, "count": 3}, json_path)
+            assert script.load_json(json_path)["count"] == 3
+
+            script.dump_csv([["A", "1"], ["B", "2"]], csv_path, headers=["Name", "Val"])
+            rows = script.load_csv(csv_path)
+            assert rows == [["Name", "Val"], ["A", "1"], ["B", "2"]]
+            script.get_logger().info("roundtrip ok")
+            print("ROUNDTRIP_OK")
+            """;
+
+        ScriptExecutionResult result = _engine.ExecuteCode(
+            code,
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<lib-io>",
+                CommandName = "LibIo",
+                Variables = new Dictionary<string, object?>
+                {
+                    ["cfg_path"] = cfgPath,
+                    ["json_path"] = jsonPath,
+                    ["csv_path"] = csvPath,
+                },
+            });
+
+        Assert.True(result.Success, result.FormattedError);
+        Assert.Contains("ROUNDTRIP_OK", result.StandardOutput);
+        Assert.Contains("roundtrip ok", result.StandardOutput);
+    }
+
+    public void Dispose()
+    {
+        _engine.Dispose();
+        if (Directory.Exists(_tempDir))
+            Directory.Delete(_tempDir, recursive: true);
+    }
+}
