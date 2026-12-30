@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -17,6 +18,9 @@ namespace PyCivil.Civil3D.Execution;
 /// </summary>
 internal static class ScriptRunner
 {
+    private static readonly ConcurrentDictionary<string, object?> s_sessionEnvVars =
+        new(StringComparer.OrdinalIgnoreCase);
+
     private static readonly HashSet<string> HostAssemblyNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "accoremgd",
@@ -24,6 +28,8 @@ internal static class ScriptRunner
         "acmgd",
         "AeccDbMgd",
         "AeccPressurePipesMgd",
+        "AecBaseMgd",
+        "AecPropDataMgd",
         "AdWindows",
         "AcWindows",
     };
@@ -271,16 +277,22 @@ internal static class ScriptRunner
             ["__civil__"] = hostVars["__civil__"],
             ["__pycivil_version__"] = hostVars["__pycivil_version__"],
             ["__output__"] = hostVars["__output__"],
+            ["__pycivil_envvars__"] = s_sessionEnvVars,
         };
 
-    private static IReadOnlyList<Assembly> CollectHostAssemblies() =>
-        AppDomain.CurrentDomain.GetAssemblies()
+    private static IReadOnlyList<Assembly> CollectHostAssemblies()
+    {
+        var assemblies = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a =>
             {
                 string? name = a.GetName().Name;
                 return name is not null && HostAssemblyNames.Contains(name);
             })
-            .ToArray();
+            .ToList();
+
+        assemblies.Add(typeof(PyCivilLog).Assembly);
+        return assemblies;
+    }
 
     private static Document? TryGetActiveDocument()
     {
