@@ -125,6 +125,59 @@ public sealed class PyCivilLibraryTests : IDisposable
         Assert.Contains("roundtrip ok", result.StandardOutput);
     }
 
+    [Fact]
+    public void HooksHelper_ReadsBuiltins_And_CancelsEvent()
+    {
+        var eventArgs = new FakeCancelableEventArgs { Target = "doc1.dwg" };
+        var rawArgs = new object();
+        var sender = new object();
+
+        const string code = """
+            from pycivil import hooks
+
+            assert hooks.get_event_args() is not None
+            assert hooks.get_event_args().Target == "doc1.dwg"
+            assert hooks.get_raw_event_args() is not None
+            assert hooks.get_event_sender() is not None
+            assert hooks.cancel_event("unsaved changes") is True
+            assert hooks.get_event_args().Cancel is True
+            assert hooks.get_event_args().CancelReason == "unsaved changes"
+            print("HOOKS_HELPER_OK")
+            """;
+
+        ScriptExecutionResult result = _engine.ExecuteCode(
+            code,
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<lib-hooks>",
+                CommandName = "LibHooks",
+                BuiltinVariables = new Dictionary<string, object?>
+                {
+                    ["__eventargs__"] = eventArgs,
+                    ["__raw_eventargs__"] = rawArgs,
+                    ["__eventsender__"] = sender,
+                },
+            });
+
+        Assert.True(result.Success, result.FormattedError);
+        Assert.Contains("HOOKS_HELPER_OK", result.StandardOutput);
+        Assert.True(eventArgs.Cancel);
+        Assert.Equal("unsaved changes", eventArgs.CancelReason);
+    }
+
+    public sealed class FakeCancelableEventArgs
+    {
+        public string? Target { get; set; }
+        public bool Cancel { get; set; }
+        public string? CancelReason { get; set; }
+
+        public void RequestCancel(string? reason = null)
+        {
+            Cancel = true;
+            CancelReason = reason;
+        }
+    }
+
     public void Dispose()
     {
         _engine.Dispose();

@@ -11,7 +11,7 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
 - `src/PyCivil.UI/` — Interactive HTML/Markdown output console (`OutputWindow`, `Markdig 1.8.0`, `Microsoft.Web.WebView2` with pure-WPF fallback) and WPF forms framework (`AlertDialog`, `SelectFromListWindow`, `CommandSwitchDialog`, `ProgressBarWindow`, `ToastWindow`, `XamlWindowLoader`).
 - `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder, `SessionManager` (live reload + `WSCURRENT` persistence), `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
 - `pycivillib/pycivil/` — Full Pythonic API:
-  - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.userconfig`, `pycivil.coreutils`
+  - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.userconfig`, `pycivil.coreutils`
   - `pycivil.civil` (`Transaction`, `geom`, `units`, `selection`, `layers`, `blocks`, `surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `cogo_points`, `sample_lines`, `property_sets`)
 - `examples/` — Standalone scripts (`01`–`09`) and full `PyCivilExamples.extension` sample ribbon tab.
 - `tests/` — xUnit test suites (`PyCivil.Core.Tests`, `PyCivil.Runtime.Tests`, `PyCivil.UI.Tests`).
@@ -31,5 +31,5 @@ pwsh Installer\build-msi.ps1
 2. **Phase 5 (Done)**: Interactive HTML/Markdown output console (`WebView2` + WPF fallback), `pycivil.output`, SVG charts, and `pycivil://` selection/zoom bridge (`PYCIVILNAV`).
 3. **Phase 6 (Done)**: Pythonic `pycivil.civil` wrapper for Civil 3D 2026, `pycivil.coreutils`, `pycivil.userconfig`, expanded `pycivil.script`, and session envvars.
 4. **Phase 7 (Done)**: WPF forms framework (`pycivil.forms`: `alert`, `ask_for_string`, `SelectFromList`, `CommandSwitchWindow`, `ProgressBar`, `toast`, `WPFWindow`) & dockable `PaletteSet` (`pycivil.forms.dockable`).
-5. **Phase 8 (Next)**: Event hooks system (`hooks/<event>[<filter>].py` for AutoCAD/Civil 3D events).
-6. **Phase 9**: `PyCivilCore.extension` tools (Python Shell REPL, Extension Manager, Settings UI), `pycivil.preflight`, CLI, and CI.
+5. **Phase 8 (Done)**: Event hooks system (`HookCatalog`, `HookRegistry`, `HookDispatcher`, `pycivil.hooks`, `PYCIVILHOOKS`, `hooks/<event>[<filter>].py` with clean reload deduplication).
+6. **Phase 9 (Next)**: `PyCivilCore.extension` tools (Python Shell REPL, Extension Manager, Settings UI), `pycivil.preflight`, CLI, and CI.

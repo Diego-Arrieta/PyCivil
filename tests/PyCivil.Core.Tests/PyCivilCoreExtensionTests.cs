@@ -43,6 +43,10 @@ public sealed class PyCivilCoreExtensionTests
         Assert.NotNull(ext.StartupScriptPath);
         Assert.NotNull(ext.LibDirectoryPath);
 
+        ParsedHook hook = Assert.Single(ext.Hooks);
+        Assert.Equal(HookCatalog.CommandEnded, hook.EventName);
+        Assert.Equal("PYCIVILINFO", hook.TargetFilter);
+
         ParsedComponent panel = ext.Tabs.Single().Children.Single();
         Assert.Contains(panel.Children, c => c.Name == "ResumenDibujo" && c.HasConfigScript);
         Assert.Contains(panel.Children, c => c.Name == "Reportes" && c.Kind == BundleKind.Pulldown && c.Children.Count == 5);
