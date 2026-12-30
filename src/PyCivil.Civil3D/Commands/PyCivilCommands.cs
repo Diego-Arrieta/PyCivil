@@ -2,16 +2,21 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Windows.Interop;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Civil3D.Execution;
 using PyCivil.Civil3D.Hooks;
+using PyCivil.Civil3D.Ribbon;
 using PyCivil.Civil3D.Session;
+using PyCivil.Civil3D.Shell;
 using PyCivil.Core;
+using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Core.Extensions;
+using PyCivil.UI.Tools;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace PyCivil.Civil3D.Commands;
@@ -308,6 +313,82 @@ public sealed class PyCivilCommands
         }
     }
 
+    [CommandMethod("PYCIVILSHELL", CommandFlags.Session)]
+    public void OpenPythonShell()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILSHELL");
+        if (!PyCivilApp.IsGuiSession)
+        {
+            PyCivilApp.WriteToEditor("Python Shell is only available in Civil 3D GUI mode.");
+            return;
+        }
+
+        PythonShellHost.ShowOrFocus();
+    }
+
+    [CommandMethod("PYCIVILSETTINGS", CommandFlags.Session)]
+    public void OpenSettingsDialog()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILSETTINGS");
+        if (!PyCivilApp.IsGuiSession)
+        {
+            PyCivilApp.WriteToEditor($"Config file: {PyCivilApp.ConfigStore.SettingsFilePath}");
+            PyCivilApp.WriteToEditor(
+                $"Locale='{PyCivilApp.Config.Locale}', Theme={PyCivilApp.Config.Theme}, LogLevel={PyCivilApp.Config.LogLevel}, PersistentEngine={PyCivilApp.Config.PersistentEngine}");
+            return;
+        }
+
+        var dialog = new SettingsDialog(PyCivilApp.Config, RibbonIconLoader.IsDarkTheme());
+        AttachDialogOwner(dialog);
+        if (dialog.ShowDialog() != true || dialog.ResultConfig is null)
+            return;
+
+        PyCivilApp.ConfigStore.Save(dialog.ResultConfig);
+        PyCivilApp.RefreshConfig();
+        PyCivilApp.Session.Reload(isStartup: false);
+        PyCivilApp.WriteToEditor("Settings saved and PyCivil reloaded.");
+    }
+
+    [CommandMethod("PYCIVILEXTMGR", CommandFlags.Session)]
+    public void OpenExtensionsManager()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILEXTMGR");
+        if (!PyCivilApp.IsGuiSession)
+        {
+            ListExtensions();
+            return;
+        }
+
+        ExtensionDiscoveryResult discovery = PyCivilApp.Session.CurrentDiscovery;
+        var items = discovery.Extensions
+            .Select(ext => new ExtensionItemModel
+            {
+                Name = ext.Name,
+                DisplayName = ext.DisplayName,
+                Kind = ext.Kind.ToString(),
+                DirectoryPath = ext.DirectoryPath,
+                TabCount = ext.Tabs.Count,
+                HookCount = ext.Hooks.Count,
+                IsEnabled = ext.IsEnabled,
+            })
+            .ToList();
+
+        var dialog = new ExtensionsManagerDialog(
+            items,
+            PyCivilApp.Config.ExtensionDirectories,
+            RibbonIconLoader.IsDarkTheme());
+        AttachDialogOwner(dialog);
+        if (dialog.ShowDialog() != true)
+            return;
+
+        PyCivilApp.Config.DisabledExtensions = [.. dialog.ResultingDisabledExtensions];
+        PyCivilApp.Config.ExtensionDirectories = [.. dialog.ResultingExtensionDirectories];
+        PyCivilApp.ConfigStore.Save(PyCivilApp.Config);
+        PyCivilApp.RefreshConfig();
+        PyCivilApp.Session.Reload(isStartup: false);
+        PyCivilApp.WriteToEditor("Extensions updated and PyCivil reloaded.");
+    }
+
     [CommandMethod("PYCIVILRELOAD", CommandFlags.Session)]
     public void ReloadExtensions()
     {
@@ -364,6 +445,23 @@ public sealed class PyCivilCommands
         catch
         {
             return "(unavailable)";
+        }
+    }
+
+    private static void AttachDialogOwner(System.Windows.Window window)
+    {
+        try
+        {
+            IntPtr handle = Process.GetCurrentProcess().MainWindowHandle;
+            if (handle != IntPtr.Zero)
+            {
+                new WindowInteropHelper(window).Owner = handle;
+                window.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+            }
+        }
+        catch
+        {
+            window.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
         }
     }
 

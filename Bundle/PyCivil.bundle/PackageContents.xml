@@ -38,6 +38,9 @@
         <Command Local="PYCIVILOUTPUT" Global="PYCIVILOUTPUT" />
         <Command Local="PYCIVILNAV" Global="PYCIVILNAV" />
         <Command Local="PYCIVILHOOKS" Global="PYCIVILHOOKS" />
+        <Command Local="PYCIVILSHELL" Global="PYCIVILSHELL" />
+        <Command Local="PYCIVILSETTINGS" Global="PYCIVILSETTINGS" />
+        <Command Local="PYCIVILEXTMGR" Global="PYCIVILEXTMGR" />
       </Commands>
     </ComponentEntry>
 

@@ -6,6 +6,7 @@ using PyCivil.Civil3D.Execution;
 using PyCivil.Civil3D.Palettes;
 using PyCivil.Civil3D.Ribbon;
 using PyCivil.Civil3D.Session;
+using PyCivil.Civil3D.Shell;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
@@ -118,6 +119,7 @@ public sealed class PyCivilApp : IExtensionApplication
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        PythonShellHost.Close();
         if (s_paletteHost is not null)
             ClosePalettesNoInline(s_paletteHost);
         s_outputWindows?.CloseAll();
