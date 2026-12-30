@@ -30,7 +30,7 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
 - `examples/` — Standalone scripts (`01`–`09`) and `PyCivilExamples.extension` sample ribbon tab.
 - `tools/generate-icons.ps1` — Reproducible WPF renderer generating 32×32 light/dark PNG icons for all extension buttons.
 - `tests/` — xUnit test suites (`PyCivil.Core.Tests`, `PyCivil.Runtime.Tests`, `PyCivil.UI.Tests`).
-- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.3.0.msi`), and GitHub Actions CI.
+- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.4.0.msi`), and GitHub Actions CI.
 
 ## Built-in Commands
 
@@ -59,3 +59,10 @@ pwsh -NoProfile -File tools\install-agy-plugin.ps1
 
 - **v0.2.0**: Phases 0–9 complete (core host, IronPython 3.4.3, dynamic ribbon, output console, `pycivil.civil`, WPF forms & `PaletteSet`, event hooks, Python Shell REPL, Settings/Extensions dialogs, `pycivil.preflight`, `pycivil` CLI, WiX v5 MSI, CI).
 - **v0.3.0**: Light/dark PNG icons for all buttons (70 generated PNGs), Spotlight-style `PYCIVILSEARCH` command palette, Git extension install/pull (`ExtensionsManagerDialog` + CLI), `PYCIVILUPDATE` GitHub release checker, 5 new `pycivil.civil` modules (`sites`, `parcels`, `pressure_pipes`, `styles`, `modify`), 3 new `preflight` checks, and `PyCivilTools.extension` expanded to 4 panels / 14 tools.
+- **v0.4.0**: Multi-version compatibility for **Autodesk Civil 3D 2025–2027** (`R25` `net8.0-windows` + `R26` `net10.0-windows`, shared assets), pure NuGet build (no local `AdWindows.dll`/`AcWindows.dll` paths), dynamic host year detection, multi-series CLI & MCP (`--year` / `year`), `pycivil mcp` stdio server + Antigravity (`agy`) plugin installer, and full-solution `.NET 8 + .NET 10` GitHub Actions CI.
+
+## License & Credits
+
+Released under the [MIT License](LICENSE).
+
+Inspired by [pyRevit](https://github.com/pyrevitlabs/pyRevit) (GPL-3.0). PyCivil is an independent clean-room implementation for Autodesk Civil 3D and includes no pyRevit source code. Not affiliated with Autodesk or pyRevitLabs.
