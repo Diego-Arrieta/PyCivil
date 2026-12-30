@@ -19,7 +19,7 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
   - `PyCivilTools.extension` — Bundled Civil 3D suite (`CivilReport`, `PreflightQA`, `ExportCogoCSV`, `ImportCogoCSV`, `AuditDrawing`).
 - `examples/` — Standalone scripts (`01`–`09`) and `PyCivilExamples.extension` sample ribbon tab.
 - `tests/` — xUnit test suites (`PyCivil.Core.Tests`, `PyCivil.Runtime.Tests`, `PyCivil.UI.Tests`).
-- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.1.0.msi`), and GitHub Actions CI.
+- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.2.0.msi`), and GitHub Actions CI.
 
 ## Built-in Commands
 

@@ -95,6 +95,6 @@ public static class PyCivilConstants
             return plusIndex >= 0 ? infoVersion[..plusIndex] : infoVersion;
         }
 
-        return assembly.GetName().Version?.ToString() ?? "0.1.0";
+        return assembly.GetName().Version?.ToString() ?? "0.2.0";
     }
 }
