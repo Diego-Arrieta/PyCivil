@@ -7,6 +7,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Civil3D.Execution;
+using PyCivil.Civil3D.Hooks;
 using PyCivil.Civil3D.Session;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
@@ -282,6 +283,29 @@ public sealed class PyCivilCommands
         }
 
         PyCivilApp.OutputWindows.ShowWindow("PyCivil Output");
+    }
+
+    [CommandMethod("PYCIVILHOOKS", CommandFlags.Session)]
+    public void ListHooks()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILHOOKS");
+
+        IReadOnlyList<HookDiagnosticEntry> entries = PyCivilApp.Session.Hooks.GetDiagnostics();
+        PyCivilApp.WriteToEditor($"=== Registered Hooks ({entries.Count}) ===");
+        if (entries.Count == 0)
+        {
+            PyCivilApp.WriteToEditor("  (none)");
+            return;
+        }
+
+        foreach (HookDiagnosticEntry entry in entries)
+        {
+            string filter = string.IsNullOrWhiteSpace(entry.TargetFilter) ? "*" : entry.TargetFilter;
+            PyCivilApp.WriteToEditor(
+                $"  - {entry.EventName}[{filter}] ({entry.ExtensionName}) exec={entry.ExecutionCount} err={entry.ErrorCount}");
+            if (!string.IsNullOrWhiteSpace(entry.LastError))
+                PyCivilApp.WriteToEditor($"      lastError: {entry.LastError}");
+        }
     }
 
     [CommandMethod("PYCIVILRELOAD", CommandFlags.Session)]

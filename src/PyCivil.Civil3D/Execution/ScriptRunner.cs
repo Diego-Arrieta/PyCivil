@@ -250,7 +250,7 @@ internal static class ScriptRunner
             PyCivilApp.WriteToEditor(message);
     }
 
-    private static Dictionary<string, object?> BuildHostVariables(
+    internal static Dictionary<string, object?> BuildHostVariables(
         Document? activeDoc,
         ParsedComponent? component,
         IOutputHost outputHost,
@@ -268,7 +268,7 @@ internal static class ScriptRunner
             ["__selfinit_phase__"] = isSelfInit,
         };
 
-    private static Dictionary<string, object?> BuildBuiltinVariables(
+    internal static Dictionary<string, object?> BuildBuiltinVariables(
         IReadOnlyDictionary<string, object?> hostVars) =>
         new()
         {
@@ -282,7 +282,7 @@ internal static class ScriptRunner
             ["__pycivil_envvars__"] = s_sessionEnvVars,
         };
 
-    private static IReadOnlyList<Assembly> CollectHostAssemblies()
+    internal static IReadOnlyList<Assembly> CollectHostAssemblies()
     {
         var assemblies = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a =>
@@ -300,7 +300,7 @@ internal static class ScriptRunner
         return assemblies;
     }
 
-    private static Document? TryGetActiveDocument()
+    internal static Document? TryGetActiveDocument()
     {
         try
         {

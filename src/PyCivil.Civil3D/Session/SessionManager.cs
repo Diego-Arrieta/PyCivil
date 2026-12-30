@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.Windows;
 using PyCivil.Civil3D.Execution;
+using PyCivil.Civil3D.Hooks;
 using PyCivil.Civil3D.Ribbon;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
@@ -27,6 +28,7 @@ internal sealed class SessionManager
 
     public PendingCommandQueue CommandQueue { get; } = new();
     public RibbonBuilder RibbonBuilder { get; } = new();
+    public HookRegistry Hooks { get; } = new();
     public ExtensionDiscoveryResult CurrentDiscovery { get; private set; } = new();
 
     public void Initialize()
@@ -41,6 +43,7 @@ internal sealed class SessionManager
     {
         var stopwatch = Stopwatch.StartNew();
         CommandQueue.Clear();
+        Hooks.UnregisterAll();
 
         if (!isStartup)
         {
@@ -84,6 +87,17 @@ internal sealed class SessionManager
             ScriptRunner.RunStartupScript(extension, discovery.LibraryPaths);
             RunSmartButtonInitializers(extension, discovery.LibraryPaths);
         }
+
+        // Register event hooks after startup scripts finish so reload never duplicates handlers.
+        var extensionRoots = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ParsedExtension extension in discovery.Extensions.Where(e => e.IsEnabled))
+        {
+            if (BundleKindResolver.TryResolveFromDirectoryName(extension.Name, out _, out string cleanName))
+                extensionRoots.TryAdd(cleanName, extension.DirectoryPath);
+            extensionRoots.TryAdd(extension.DisplayName, extension.DirectoryPath);
+        }
+
+        Hooks.Register(discovery.Hooks, discovery.LibraryPaths, extensionRoots);
 
         stopwatch.Stop();
 
@@ -135,6 +149,7 @@ internal sealed class SessionManager
 
     public void Terminate()
     {
+        Hooks.UnregisterAll();
         UnhookHostEvents();
         RibbonBuilder.RemoveOwnedTabs();
         CommandQueue.Clear();
