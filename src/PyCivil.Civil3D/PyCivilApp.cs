@@ -1,5 +1,8 @@
 using Autodesk.AutoCAD.Runtime;
+using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Core;
+using PyCivil.Core.Config;
+using PyCivil.Core.Diagnostics;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 [assembly: ExtensionApplication(typeof(PyCivil.Civil3D.PyCivilApp))]
@@ -12,27 +15,65 @@ namespace PyCivil.Civil3D;
 /// </summary>
 public sealed class PyCivilApp : IExtensionApplication
 {
+    internal static PyCivilPaths Paths { get; private set; } = new();
+    internal static PyCivilConfigStore ConfigStore { get; private set; } = new();
+    internal static PyCivilConfig Config { get; private set; } = PyCivilConfig.CreateDefault();
+
     public void Initialize()
     {
+        AssemblyBootstrap.Install();
+
+        Paths = new PyCivilPaths();
+        ConfigStore = new PyCivilConfigStore(Paths);
+
+        var configWarnings = new List<string>();
+        Config = ConfigStore.LoadOrCreate(msg => configWarnings.Add(msg));
+
+        PyCivilLog.Initialize(
+            Paths.LogsDirectory,
+            Config.LogLevel,
+            Config.MaxLogRetentionDays,
+            contextProvider: TryGetActiveDocumentName,
+            editorNotifier: WriteToEditor);
+
         string version = PyCivilConstants.GetVersion();
-        WriteToEditor(
-            $"[PyCivil] Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10)");
+        PyCivilLog.Info(
+            "Startup",
+            $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10). Config='{ConfigStore.SettingsFilePath}'",
+            notifyEditor: true);
+
+        foreach (string warning in configWarnings)
+            PyCivilLog.Warn("Config", warning, notifyEditor: true);
     }
 
     public void Terminate()
     {
-        // Reserved for ribbon teardown and runtime cleanup in upcoming phases.
+        PyCivilLog.Info("Startup", "PyCivil terminating.");
+        AssemblyBootstrap.Uninstall();
+        PyCivilLog.Shutdown();
     }
 
     internal static void WriteToEditor(string message)
     {
         try
         {
-            AcadApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n{message}");
+            AcadApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[PyCivil] {message}");
         }
         catch
         {
             // MdiActiveDocument can be null or unavailable during early host startup/shutdown.
+        }
+    }
+
+    private static string? TryGetActiveDocumentName()
+    {
+        try
+        {
+            return AcadApp.DocumentManager.MdiActiveDocument?.Name;
+        }
+        catch
+        {
+            return null;
         }
     }
 }
