@@ -114,6 +114,7 @@ public sealed class PyCivilConfigStore
             config.MaxLogRetentionDays = 1;
         if (config.SchemaVersion < 1)
             config.SchemaVersion = 1;
+        config.Agent ??= new AgentConfig();
     }
 
     private void BackupCorruptFile(Action<string>? warningCallback, string reason)

@@ -1,47 +1,44 @@
 ---
 name: pycivil-cli
 description: >-
-  Use this skill when working with Autodesk Civil 3D 2025-2027 via PyCivil CLI or MCP:
-  inspecting the PyCivil environment, running installation health checks, listing,
-  installing, enabling, disabling, or updating PyCivil extensions, checking for
-  PyCivil updates, or executing IronPython 3.4.3 scripts headlessly against DWG files.
+  Use this skill when working with Autodesk Civil 3D 2025-2027 via PyCivil MCP or CLI:
+  connecting to live Civil 3D sessions over named pipe, requesting session approval,
+  inspecting drawings and entities, looking up AutoCAD/Civil 3D APIs, running read-only
+  queries or guarded IronPython 3.4.3 modifications, and reviewing recorded runs.
 ---
 
-# PyCivil CLI & MCP Skill
+# PyCivil Live Agent MCP & CLI Skill
 
-Use the `pycivil` MCP tools (preferred) or the `pycivil` command-line tool to automate and manage PyCivil for Autodesk Civil 3D 2025-2027.
+`pycivil mcp` connects to running Autodesk Civil 3D 2025–2027 sessions using a local Windows named pipe (`\\.\pipe\pycivil-agent-<pid>-<nonce>`), modeled after pyRevit's two-process MCP architecture.
 
-## MCP Tools
+## Live Civil 3D MCP Tools (9)
 
-- `pycivil_env` — Show PyCivil version, .NET runtime, paths, Civil 3D 2025-2027 detection, bundle status, and WebView2 status.
-- `pycivil_doctor` — Run health checks (`[PASS]`/`[WARN]`/`[FAIL]`) on Civil 3D 2025-2027, `accoreconsole.exe`, `PyCivil.bundle`, stdlib, `pycivillib`, and logs.
-- `pycivil_extensions_list` — List discovered extensions, enabled/disabled status, tab/hook counts, and paths.
-- `pycivil_extensions_manage` — Manage extensions with `action`:
-  - `add` / `remove`: add or remove an extra extensions root directory (`target`).
-  - `enable` / `disable`: toggle an extension by name (`target`).
-  - `install`: clone a Git extension repo (`target` = URL, optional `name`).
-  - `update`: pull updates for one Git extension (`target`) or all (omit `target`).
-- `pycivil_run_script` — Execute a `.py` file (`script_path`) or inline IronPython 3.4.3 snippet (`code`) headlessly via `accoreconsole.exe` (optional `dwg_path`, `year` = 2025/2026/2027, and `dll_path`).
-- `pycivil_check_update` — Check GitHub Releases for a newer PyCivil version.
+- `list_civil_instances` — List running Civil 3D sessions hosting the PyCivil agent named pipe, with version, series (`R25`/`R26`), PID, responsiveness, and session state.
+- `request_session` — Ask the user inside Civil 3D to approve an agent session on open drawings (rate-limited to once per minute).
+- `get_context` — Snapshot of the target Civil 3D host, scripting notes, agent policy/session, open drawings with opaque `key` values, active drawing summary, and `since_last_call` edits. Call this first.
+- `inspect_elements` — Inspect up to 50 entities by hex handle inside a read-only transaction (`class`, `layer`, `bounds`, scalar properties, XData apps).
+- `show_elements` — Select, highlight, unhighlight, or reset presentation of entities on the active drawing by hex handles and/or layer names, optionally zooming to them.
+- `lookup_civil_api` — Reflect over loaded AutoCAD/Civil 3D .NET assemblies (`TinSurface`, `Alignment`, `Line.StartPoint`, etc.) without blocking Civil 3D's main thread.
+- `run_query` — Run a read-only IronPython 3.4.3 script; database changes are rolled back and fail with `query_modified_model`.
+- `run_modify` — Run a guarded IronPython 3.4.3 modification script (`dry_run=true` previews and rolls back; under `policy=ask`, Civil 3D highlights changes and prompts the user before committing as one Undo).
+- `get_run` — Read or page a recorded run by `run_id` or `request_id` directly from disk (works without Civil 3D).
 
-## Direct CLI Equivalents
+## Direct CLI Commands
 
 ```powershell
-pycivil env
-pycivil doctor
-pycivil extensions list
-pycivil extensions install <git-url> [--name <folder>]
-pycivil extensions update [<name>|--all]
-pycivil update --check
-pycivil run <script.py> [--dwg <file.dwg>] [--year <2025|2026|2027>] [--dll <PyCivil.Civil3D.dll>]
-pycivil mcp
+pycivil mcp [--civil <year|series|pid>]
+pycivil agent status
+pycivil agent session <status|pause|end> [--civil <year|series|pid>]
+pycivil agent runs [--limit <n>]
+pycivil agent show <run_id|request_id>
+pycivil agent config [policy <readonly|ask|auto> | session-start <manual|auto> | enable | disable | reckless <on|off>]
 ```
+
+Inside Civil 3D, use `PYCIVILAGENT` to Start, Pause, Resume, End, check Status, or change Policy.
 
 ## IronPython 3.4.3 Scripting Rules (Important)
 
-When writing inline `code` or `.py` scripts for `pycivil_run_script` / `pycivil run`:
-
 - **No f-strings**: IronPython 3.4.3 uses Python 3.4 syntax. Always use `"{0}".format(val)`.
 - **Transactions**: Use `with civil.ReadTransaction() as tr:` or `with civil.WriteTransaction("desc") as tr:` from `pycivil.civil`.
-- **Host globals**: Use `civil.doc()`, `civil.db()`, `civil.ed()`, `civil.civil_doc()` (or builtins `__acad_doc__`, `__db__`, `__ed__`, `__civil__`). Do not use `__doc__` (reserved in Python).
-- **Available modules**: `pycivil.script`, `pycivil.output`, `pycivil.forms`, `pycivil.hooks`, `pycivil.preflight`, `pycivil.userconfig`, `pycivil.coreutils`, and `pycivil.civil` (`surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `pressure_pipes`, `sites`, `parcels`, `styles`, `cogo_points`, `sample_lines`, `property_sets`, `layers`, `blocks`, `modify`, `selection`, `geom`, `units`).
+- **Return values**: Assign JSON-serializable data to `result`.
+- **Host globals**: Use `doc`, `db`, `ed`, `civil_doc` (and `inputs` dict). Do not use `__doc__` (reserved in Python).

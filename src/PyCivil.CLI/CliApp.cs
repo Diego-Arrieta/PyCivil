@@ -2,8 +2,11 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Win32;
 using PyCivil.Core;
+using PyCivil.Core.Agent;
 using PyCivil.Core.Config;
 using PyCivil.Core.Extensions;
 using PyCivil.Core.Updates;
@@ -67,7 +70,8 @@ public sealed class CliApp
             "extensions" or "ext" => RunExtensions(rest),
             "update" => RunUpdate(rest),
             "run" => RunScript(rest),
-            "mcp" => RunMcpServer(),
+            "agent" => RunAgent(rest),
+            "mcp" => RunMcpServer(rest),
             _ => UnknownCommand(args[0]),
         };
     }
@@ -97,7 +101,12 @@ public sealed class CliApp
         _stdout.WriteLine("  pycivil extensions update [<name>|--all] Pull Git-based extensions");
         _stdout.WriteLine("  pycivil update [--check]                 Check GitHub Releases for updates");
         _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--year <2025|2026|2027>] [--dll <PyCivil.Civil3D.dll>]");
-        _stdout.WriteLine("  pycivil mcp                              Start MCP stdio server (for agy)");
+        _stdout.WriteLine("  pycivil agent status                     List and ping running Civil 3D agent hosts");
+        _stdout.WriteLine("  pycivil agent session <status|pause|end> [--civil <year|series|pid>]");
+        _stdout.WriteLine("  pycivil agent runs [--limit <n>]         List recent agent run records");
+        _stdout.WriteLine("  pycivil agent show <run_id|request_id>   Show a recorded agent run");
+        _stdout.WriteLine("  pycivil agent config [policy|session-start|enable|disable|reckless]");
+        _stdout.WriteLine("  pycivil mcp [--civil <year|series|pid>]  Start live Civil 3D MCP stdio server");
         return 0;
     }
 
@@ -389,22 +398,209 @@ public sealed class CliApp
         return 0;
     }
 
-    private int RunMcpServer()
+    private int RunMcpServer(string[] args)
     {
+        string? defaultCivil = GetOptionValue(args, "--civil");
         var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         using var input = new StreamReader(Console.OpenStandardInput(), utf8NoBom, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
-        using var output = new StreamWriter(Console.OpenStandardOutput(), utf8NoBom) { AutoFlush = true };
+        using var output = new StreamWriter(Console.OpenStandardOutput(), utf8NoBom) { AutoFlush = true, NewLine = "\n" };
 
-        var server = new McpServer(input, output, cliArgs =>
-        {
-            using var stdout = new StringWriter();
-            using var stderr = new StringWriter();
-            var runner = new CliApp(stdout, stderr, _paths, _bundleDestination, _explicitAcadDir, _httpHandler);
-            int code = runner.Run(cliArgs);
-            return (code, stdout.ToString(), stderr.ToString());
-        });
-
+        var server = new McpServer(input, output, _paths, defaultCivil);
         return server.RunLoop();
+    }
+
+    private int RunAgent(string[] args)
+    {
+        if (args.Length == 0 || string.Equals(args[0], "status", StringComparison.OrdinalIgnoreCase))
+            return RunAgentStatus();
+
+        string sub = args[0].Trim().ToLowerInvariant();
+        string[] rest = args.Length > 1 ? args[1..] : [];
+
+        return sub switch
+        {
+            "session" => RunAgentSession(rest),
+            "runs" => RunAgentRuns(rest),
+            "show" => RunAgentShow(rest),
+            "config" => RunAgentConfig(rest),
+            _ => UnknownAgentSubcommand(args[0]),
+        };
+    }
+
+    private int UnknownAgentSubcommand(string sub)
+    {
+        _stderr.WriteLine($"Unknown agent subcommand: '{sub}'. Use status, session, runs, show, or config.");
+        return 2;
+    }
+
+    private int RunAgentStatus()
+    {
+        List<AgentInstance> instances = AgentPipeClient.GetInstances(_paths.AgentInstancesDirectory);
+        if (instances.Count == 0)
+        {
+            _stdout.WriteLine("No running Civil 3D instances with an active PyCivil agent host found.");
+            return 0;
+        }
+
+        foreach (AgentInstance inst in instances)
+        {
+            try
+            {
+                JsonObject pong = AgentPipeClient.Ping(inst);
+                string state = (pong["session"] as JsonObject)?["state"]?.GetValue<string>() ?? "unknown";
+                _stdout.WriteLine($"  - {inst.Describe()} [responding, session={state}, engine={inst.Engine}]");
+            }
+            catch (AgentException ex)
+            {
+                _stdout.WriteLine($"  - {inst.Describe()} [{ex.Code}: {ex.HostMessage}]");
+            }
+        }
+
+        return 0;
+    }
+
+    private int RunAgentSession(string[] args)
+    {
+        string action = args.Length > 0 ? args[0].Trim().ToLowerInvariant() : "status";
+        if (action is "start" or "resume")
+        {
+            _stderr.WriteLine($"Only the user inside Civil 3D can {action} a session. Run PYCIVILAGENT in Civil 3D.");
+            return 1;
+        }
+
+        string method = action switch
+        {
+            "status" => "session_status",
+            "pause" => "pause_session",
+            "end" => "end_session",
+            _ => string.Empty,
+        };
+        if (method.Length == 0)
+        {
+            _stderr.WriteLine($"Unknown session action: '{action}'. Use status, pause, or end.");
+            return 2;
+        }
+
+        try
+        {
+            string? selector = GetOptionValue(args, "--civil");
+            AgentInstance instance = AgentPipeClient.Resolve(selector, _paths.AgentInstancesDirectory);
+            JsonNode? result = AgentPipeClient.Call(instance, method, new JsonObject());
+            _stdout.WriteLine(result?.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) ?? "{}");
+            return 0;
+        }
+        catch (AgentException ex)
+        {
+            _stderr.WriteLine(ex.Message);
+            return 1;
+        }
+    }
+
+    private int RunAgentRuns(string[] args)
+    {
+        int limit = 20;
+        string? limitArg = GetOptionValue(args, "--limit");
+        if (!string.IsNullOrWhiteSpace(limitArg) && int.TryParse(limitArg, out int parsed) && parsed > 0)
+            limit = parsed;
+
+        var store = new AgentRunRecordStore(_paths.AgentRunsDirectory);
+        JsonArray runs = store.ListRuns(limit);
+        if (runs.Count == 0)
+        {
+            _stdout.WriteLine("No recorded agent runs.");
+            return 0;
+        }
+
+        foreach (JsonNode? node in runs)
+        {
+            if (node is not JsonObject r)
+                continue;
+            _stdout.WriteLine(
+                $"  - {r["run_id"]} [{r["mode"]}/{r["status"]}] decision={r["decision"]} {r["elapsed_ms"]}ms \"{r["title"]}\"");
+        }
+
+        return 0;
+    }
+
+    private int RunAgentShow(string[] args)
+    {
+        if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
+        {
+            _stderr.WriteLine("Missing run id. Usage: pycivil agent show <run_id|request_id>");
+            return 2;
+        }
+
+        try
+        {
+            var store = new AgentRunRecordStore(_paths.AgentRunsDirectory);
+            JsonObject record = store.ReadRun(args[0].Trim());
+            _stdout.WriteLine(record.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            return 0;
+        }
+        catch (AgentException ex)
+        {
+            _stderr.WriteLine(ex.Message);
+            return 1;
+        }
+    }
+
+    private int RunAgentConfig(string[] args)
+    {
+        var store = new PyCivilConfigStore(_paths);
+        PyCivilConfig config = store.LoadOrCreate();
+        config.Agent ??= new AgentConfig();
+
+        if (args.Length == 0)
+        {
+            _stdout.WriteLine($"enabled       : {config.Agent.Enabled}");
+            _stdout.WriteLine($"policy        : {config.Agent.Policy.ToString().ToLowerInvariant()}");
+            _stdout.WriteLine($"session_start : {config.Agent.SessionStart.ToString().ToLowerInvariant()}");
+            _stdout.WriteLine($"reckless      : {config.Agent.Reckless}");
+            return 0;
+        }
+
+        string key = args[0].Trim().ToLowerInvariant();
+        switch (key)
+        {
+            case "enable":
+                config.Agent.Enabled = true;
+                break;
+            case "disable":
+                config.Agent.Enabled = false;
+                break;
+            case "policy":
+                if (args.Length < 2 || !Enum.TryParse(args[1], ignoreCase: true, out AgentPolicy policy))
+                {
+                    _stderr.WriteLine("Usage: pycivil agent config policy <readonly|ask|auto>");
+                    return 2;
+                }
+                config.Agent.Policy = policy;
+                break;
+            case "session-start":
+                if (args.Length < 2 || !Enum.TryParse(args[1], ignoreCase: true, out AgentSessionStartMode mode))
+                {
+                    _stderr.WriteLine("Usage: pycivil agent config session-start <manual|auto>");
+                    return 2;
+                }
+                config.Agent.SessionStart = mode;
+                break;
+            case "reckless":
+                if (args.Length < 2 || args[1].Trim().ToLowerInvariant() is not ("on" or "off" or "true" or "false"))
+                {
+                    _stderr.WriteLine("Usage: pycivil agent config reckless <on|off>");
+                    return 2;
+                }
+                string rv = args[1].Trim().ToLowerInvariant();
+                config.Agent.Reckless = rv is "on" or "true";
+                break;
+            default:
+                _stderr.WriteLine($"Unknown agent config setting: '{args[0]}'.");
+                return 2;
+        }
+
+        store.Save(config);
+        _stdout.WriteLine("Updated agent configuration.");
+        return 0;
     }
 
     private IReadOnlyList<HostInstallation> ResolveHosts()

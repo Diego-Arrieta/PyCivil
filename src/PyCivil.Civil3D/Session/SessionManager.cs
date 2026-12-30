@@ -49,6 +49,7 @@ internal sealed class SessionManager
         if (!isStartup)
         {
             PyCivilApp.RefreshConfig();
+            PyCivilApp.RefreshAgentHost();
             PyCivilApp.ScriptEngine.ClearCache();
             RibbonBuilder.RemoveOwnedTabs();
         }

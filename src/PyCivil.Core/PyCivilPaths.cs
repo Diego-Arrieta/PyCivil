@@ -22,6 +22,9 @@ public sealed class PyCivilPaths
         LogsDirectory = Path.Combine(UserDataDirectory, "logs");
         CacheDirectory = Path.Combine(UserDataDirectory, "cache");
         SettingsFilePath = Path.Combine(UserDataDirectory, "pycivil_config.json");
+        AgentDirectory = Path.Combine(UserDataDirectory, "agent");
+        AgentInstancesDirectory = Path.Combine(AgentDirectory, "instances");
+        AgentRunsDirectory = Path.Combine(AgentDirectory, "runs");
     }
 
     /// <summary>Root directory for PyCivil user data.</summary>
@@ -38,4 +41,13 @@ public sealed class PyCivilPaths
 
     /// <summary>Path to the PyCivil JSON settings file.</summary>
     public string SettingsFilePath { get; }
+
+    /// <summary>Root directory for live MCP agent state, registrations, and run records.</summary>
+    public string AgentDirectory { get; }
+
+    /// <summary>Directory holding active Civil 3D agent instance registration JSON files.</summary>
+    public string AgentInstancesDirectory { get; }
+
+    /// <summary>Directory holding recorded agent script executions.</summary>
+    public string AgentRunsDirectory { get; }
 }

@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
+using PyCivil.Civil3D.Agent;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Civil3D.Execution;
 using PyCivil.Civil3D.Hooks;
@@ -490,6 +491,90 @@ public sealed class PyCivilCommands
     {
         PyCivilLog.Info("Commands", "Executed PYCIVILRELOAD");
         PyCivilApp.Session.Reload(isStartup: false);
+    }
+
+    [CommandMethod("PYCIVILAGENT", CommandFlags.Session)]
+    public void ManageAgentSession()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILAGENT");
+        AgentHost? host = PyCivilApp.Agent;
+        if (host is null)
+        {
+            PyCivilApp.WriteToEditor("PyCivil agent host is not running (disabled or headless session).");
+            return;
+        }
+
+        Document? doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null)
+        {
+            PyCivilApp.WriteToEditor($"Agent session: {host.Session.ToJson().ToJsonString()}");
+            return;
+        }
+
+        var opts = new PromptKeywordOptions("\nPyCivil Agent [Start/Pause/Resume/End/Status/Policy]: ")
+        {
+            AllowNone = true,
+        };
+        opts.Keywords.Add("Start");
+        opts.Keywords.Add("Pause");
+        opts.Keywords.Add("Resume");
+        opts.Keywords.Add("End");
+        opts.Keywords.Add("Status");
+        opts.Keywords.Add("Policy");
+        opts.Keywords.Default = "Status";
+
+        PromptResult choice = doc.Editor.GetKeywords(opts);
+        if (choice.Status != PromptStatus.OK)
+            return;
+
+        string action = string.IsNullOrWhiteSpace(choice.StringResult) ? "Status" : choice.StringResult;
+        switch (action)
+        {
+            case "Start":
+                host.StartSessionFromUserCommand();
+                break;
+            case "Pause":
+                host.PauseSessionFromUserCommand();
+                break;
+            case "Resume":
+                try
+                {
+                    host.ResumeSessionFromUserCommand();
+                }
+                catch (System.Exception ex)
+                {
+                    PyCivilApp.WriteToEditor(ex.Message);
+                }
+                break;
+            case "End":
+                host.EndSessionFromUserCommand();
+                break;
+            case "Policy":
+            {
+                var pOpts = new PromptKeywordOptions("\nAgent policy [ReadOnly/Ask/Auto]: ")
+                {
+                    AllowNone = true,
+                };
+                pOpts.Keywords.Add("ReadOnly");
+                pOpts.Keywords.Add("Ask");
+                pOpts.Keywords.Add("Auto");
+                pOpts.Keywords.Default = PyCivilApp.Config.Agent.Policy.ToString();
+
+                PromptResult pChoice = doc.Editor.GetKeywords(pOpts);
+                if (pChoice.Status == PromptStatus.OK && Enum.TryParse(pChoice.StringResult, ignoreCase: true, out AgentPolicy policy))
+                {
+                    PyCivilApp.Config.Agent.Policy = policy;
+                    PyCivilApp.ConfigStore.Save(PyCivilApp.Config);
+                    PyCivilApp.WriteToEditor($"Agent policy set to '{policy.ToString().ToLowerInvariant()}'.");
+                }
+                break;
+            }
+            default:
+                PyCivilApp.WriteToEditor($"Pipe: {host.PipeName}");
+                PyCivilApp.WriteToEditor($"Policy: {PyCivilApp.Config.Agent.Policy.ToString().ToLowerInvariant()}");
+                PyCivilApp.WriteToEditor($"Session: {host.Session.ToJson().ToJsonString()}");
+                break;
+        }
     }
 
     private static string? PromptForScriptPath(Editor editor)

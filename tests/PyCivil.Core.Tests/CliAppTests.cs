@@ -118,53 +118,75 @@ public sealed class CliAppTests : IDisposable
     }
 
     [Fact]
+    public void AgentConfig_Runs_Show_And_SessionRefusals_Work()
+    {
+        (int cfgCode1, string cfgOut1, _) = Invoke("agent", "config");
+        Assert.Equal(0, cfgCode1);
+        Assert.Contains("policy", cfgOut1);
+        Assert.Contains("ask", cfgOut1);
+        Assert.Contains("manual", cfgOut1);
+
+        Assert.Equal(0, Invoke("agent", "config", "policy", "auto").Code);
+        Assert.Equal(0, Invoke("agent", "config", "session-start", "auto").Code);
+        Assert.Equal(0, Invoke("agent", "config", "reckless", "on").Code);
+        Assert.Equal(0, Invoke("agent", "config", "disable").Code);
+
+        (int cfgCode2, string cfgOut2, _) = Invoke("agent", "config");
+        Assert.Equal(0, cfgCode2);
+        Assert.Contains("auto", cfgOut2);
+        Assert.Contains("True", cfgOut2);
+        Assert.Contains("False", cfgOut2);
+
+        (int startCode, _, string startErr) = Invoke("agent", "session", "start");
+        Assert.NotEqual(0, startCode);
+        Assert.Contains("PYCIVILAGENT", startErr);
+
+        (int runsCode, string runsOut, _) = Invoke("agent", "runs");
+        Assert.Equal(0, runsCode);
+        Assert.Contains("No recorded agent runs", runsOut);
+
+        (int showCode, _, string showErr) = Invoke("agent", "show", "missing123");
+        Assert.NotEqual(0, showCode);
+        Assert.Contains("No recorded run", showErr);
+    }
+
+    [Fact]
     public void McpServer_HandlesInitializeListCallAndUnknownMethod()
     {
-        string? observedTempFile = null;
         string requests = string.Join('\n',
         [
-            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""",
+            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}""",
             """{"jsonrpc":"2.0","method":"notifications/initialized"}""",
             """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""",
-            """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pycivil_env","arguments":{}}}""",
-            """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"pycivil_run_script","arguments":{"code":"print('hi')"}}}""",
-            """{"jsonrpc":"2.0","id":5,"method":"nope/unknown"}""",
+            """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_run","arguments":{"run_id":"doesnotexist"}}}""",
+            """{"jsonrpc":"2.0","id":4,"method":"nope/unknown"}""",
         ]);
 
         using var input = new StringReader(requests);
         using var output = new StringWriter();
-        var server = new McpServer(input, output, args =>
-        {
-            if (args[0] == "env")
-                return (0, "ENV_OK", string.Empty);
-
-            if (args[0] == "run")
-            {
-                observedTempFile = args[1];
-                Assert.True(File.Exists(observedTempFile));
-                return (0, "RUN_OK", string.Empty);
-            }
-
-            return (1, string.Empty, "unexpected");
-        });
+        var server = new McpServer(input, output, _paths, inputClosedGracePeriod: TimeSpan.FromSeconds(5));
 
         Assert.Equal(0, server.RunLoop());
-        Assert.NotNull(observedTempFile);
-        Assert.False(File.Exists(observedTempFile));
 
-        string[] lines = output.ToString()
-            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal(5, lines.Length);
-        Assert.Contains("protocolVersion", lines[0]);
-        Assert.Contains("pycivil_env", lines[1]);
-        Assert.Contains("pycivil_doctor", lines[1]);
-        Assert.Contains("pycivil_extensions_list", lines[1]);
-        Assert.Contains("pycivil_extensions_manage", lines[1]);
-        Assert.Contains("pycivil_run_script", lines[1]);
-        Assert.Contains("pycivil_check_update", lines[1]);
-        Assert.Contains("ENV_OK", lines[2]);
-        Assert.Contains("RUN_OK", lines[3]);
-        Assert.Contains("-32601", lines[4]);
+        Dictionary<int, string> replies = output.ToString()
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .ToDictionary(
+                line => System.Text.Json.Nodes.JsonNode.Parse(line)!["id"]!.GetValue<int>(),
+                line => line);
+        Assert.Equal(4, replies.Count);
+        Assert.Contains("\"protocolVersion\":\"2025-06-18\"", replies[1]);
+        Assert.Contains("list_civil_instances", replies[2]);
+        Assert.Contains("request_session", replies[2]);
+        Assert.Contains("get_context", replies[2]);
+        Assert.Contains("inspect_elements", replies[2]);
+        Assert.Contains("show_elements", replies[2]);
+        Assert.Contains("lookup_civil_api", replies[2]);
+        Assert.Contains("run_query", replies[2]);
+        Assert.Contains("run_modify", replies[2]);
+        Assert.Contains("get_run", replies[2]);
+        Assert.DoesNotContain("pycivil_env", replies[2]);
+        Assert.Contains("run_not_found", replies[3]);
+        Assert.Contains("-32601", replies[4]);
     }
 
     private sealed class FakeJsonHandler(string json) : HttpMessageHandler

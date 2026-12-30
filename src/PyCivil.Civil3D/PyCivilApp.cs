@@ -1,7 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
+using System.Windows.Threading;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
+using PyCivil.Civil3D.Agent;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Civil3D.Execution;
 using PyCivil.Civil3D.Palettes;
@@ -34,12 +36,15 @@ public sealed class PyCivilApp : IExtensionApplication
     private static OutputWindowManager? s_outputWindows;
     private static object? s_paletteHost;
     private static IFormsHost? s_formsHost;
+    private static Dispatcher? s_uiDispatcher;
+    private static AgentHost? s_agentHost;
 
     internal static PyCivilPaths Paths => s_paths ??= new PyCivilPaths();
     internal static PyCivilConfigStore ConfigStore => s_configStore ??= new PyCivilConfigStore(Paths);
     internal static PyCivilConfig Config => s_config ??= PyCivilConfig.CreateDefault();
     internal static IronPythonEngine ScriptEngine => s_scriptEngine ??= new IronPythonEngine();
     internal static SessionManager Session => s_session ??= new SessionManager();
+    internal static AgentHost? Agent => s_agentHost;
 
     internal static IFormsHost FormsHost => s_formsHost ??= CreateFormsHostForSession();
 
@@ -123,8 +128,12 @@ public sealed class PyCivilApp : IExtensionApplication
             foreach (string warning in configWarnings)
                 PyCivilLog.Warn("Config", warning, notifyEditor: true);
 
+            s_uiDispatcher = Dispatcher.CurrentDispatcher;
+
             s_session = new SessionManager();
             s_session.Initialize();
+
+            RefreshAgentHost();
         }
         catch (System.Exception ex)
         {
@@ -137,6 +146,8 @@ public sealed class PyCivilApp : IExtensionApplication
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        s_agentHost?.Dispose();
+        s_agentHost = null;
         PythonShellHost.Close();
         if (s_paletteHost is not null)
             ClosePalettesNoInline(s_paletteHost);
@@ -145,6 +156,34 @@ public sealed class PyCivilApp : IExtensionApplication
         s_scriptEngine?.Dispose();
         AssemblyBootstrap.Uninstall();
         PyCivilLog.Shutdown();
+    }
+
+    internal static void RefreshAgentHost()
+    {
+        try
+        {
+            AgentConfig agentConfig = Config.Agent ?? new AgentConfig();
+            if (!IsGuiSession || !agentConfig.Enabled)
+            {
+                s_agentHost?.Dispose();
+                s_agentHost = null;
+                return;
+            }
+
+            if (s_agentHost is not null)
+            {
+                s_agentHost.RefreshConfig(agentConfig);
+                return;
+            }
+
+            Dispatcher dispatcher = s_uiDispatcher ?? Dispatcher.CurrentDispatcher;
+            s_agentHost = new AgentHost(Paths, dispatcher, TryGetMainWindowHandle);
+            s_agentHost.Start();
+        }
+        catch (System.Exception ex)
+        {
+            PyCivilLog.Warn("Agent", $"Could not start or refresh agent host: {ex.Message}", ex);
+        }
     }
 
     private static IFormsHost CreateFormsHostForSession()

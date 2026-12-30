@@ -103,7 +103,7 @@ public sealed class ToolsAndShellUiTests
             {
                 UniqueId = "ext.qa.preflight",
                 DisplayName = "Preflight QA/QC",
-                TabName = "PyCivil Tools",
+                TabName = "PyCivil",
                 PanelName = "QA_QC",
                 Tooltip = "Ejecuta validaciones QA/QC",
                 Kind = "PushButton",
@@ -112,7 +112,7 @@ public sealed class ToolsAndShellUiTests
             {
                 UniqueId = "ext.data.cogo_export",
                 DisplayName = "Exportar COGO CSV",
-                TabName = "PyCivil Tools",
+                TabName = "PyCivil",
                 PanelName = "Datos",
                 Tooltip = "Exporta puntos COGO",
                 Kind = "PushButton",

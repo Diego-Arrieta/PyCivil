@@ -19,7 +19,7 @@ xcopy /e /i /y /q "%REPO%\dist\PyCivil.bundle\*" "%DEST%\" >nul
 if errorlevel 1 goto :error
 
 echo.
-echo Done. Start Civil 3D 2025, 2026, or 2027 and check the "PyCivil" and "PyCivil Tools" ribbon tabs.
+echo Done. Start Civil 3D 2025, 2026, or 2027 and check the "PyCivil" ribbon tab (core panels plus QA_QC, Datos, Civil3D and Seleccion tools).
 exit /b 0
 
 :error

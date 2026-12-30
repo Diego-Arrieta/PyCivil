@@ -56,6 +56,7 @@ public sealed class PyCivilCoreExtensionTests
         Assert.True(ext.IsEnabled);
         Assert.Empty(ext.Diagnostics);
         ParsedComponent tab = ext.Tabs.Single();
+        Assert.Equal("PyCivil", tab.DisplayName);
         Assert.Equal(4, tab.Children.Count);
 
         ParsedComponent qaPanel = tab.Children.Single(p => p.Name == "QA_QC");
@@ -72,6 +73,27 @@ public sealed class PyCivilCoreExtensionTests
 
         foreach (ParsedComponent panel in tab.Children)
             AssertAllButtonsHaveIcons(panel.Children);
+    }
+
+    [Theory]
+    [InlineData(2025)]
+    [InlineData(2026)]
+    [InlineData(2027)]
+    public void RepositoryExtensions_MergeToolsPanelsIntoPyCivilTab(int hostYear)
+    {
+        string repoRoot = FindRepoRoot();
+        string extRoot = Path.Combine(repoRoot, "extensions");
+
+        ExtensionDiscoveryResult discovery = ExtensionManager.Discover(
+            [extRoot],
+            config: null,
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = hostYear });
+
+        ParsedComponent tab = Assert.Single(discovery.MergedTabs);
+        Assert.Equal("PyCivil", tab.DisplayName);
+        Assert.Equal(
+            ["PyCivil", "QA_QC", "Datos", "Civil3D", "Seleccion"],
+            tab.Children.Select(p => p.Name).ToArray());
     }
 
     private static void AssertAllButtonsHaveIcons(IReadOnlyList<ParsedComponent> components)

@@ -1,8 +1,8 @@
 {
   "name": "pycivil-cli",
   "displayName": "PyCivil CLI",
-  "version": "0.4.0",
-  "description": "Connects the PyCivil CLI and headless Civil 3D 2025-2027 IronPython 3.4.3 runner to Antigravity via MCP and skill guidance.",
+  "version": "0.5.0",
+  "description": "Connects Antigravity to live Autodesk Civil 3D 2025-2027 sessions via PyCivil's two-process MCP server and named pipe agent host.",
   "author": {
     "name": "Diego-Arrieta"
   },
@@ -16,8 +16,8 @@
     "mcp"
   ],
   "suggestedPrompts": [
-    "Ejecuta pycivil doctor para validar mi instalación de PyCivil y Civil 3D 2025-2027.",
-    "Lista las extensiones instaladas en PyCivil.",
-    "Ejecuta un script IronPython en headless contra un DWG usando pycivil."
+    "Usa list_civil_instances y get_context para revisar la sesión activa de Civil 3D.",
+    "Usa lookup_civil_api para consultar los miembros de TinSurface.",
+    "Ejecuta una consulta read-only con run_query para resumir las superficies y alineamientos del dibujo activo."
   ]
 }

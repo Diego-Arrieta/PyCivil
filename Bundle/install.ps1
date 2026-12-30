@@ -25,4 +25,4 @@ if (Test-Path -LiteralPath $Destination) {
 }
 Copy-Item -LiteralPath $stagedBundle -Destination $Destination -Recurse -Force
 
-Write-Host 'Done. Start Civil 3D 2025, 2026, or 2027 and check the "PyCivil" and "PyCivil Tools" ribbon tabs.'
+Write-Host 'Done. Start Civil 3D 2025, 2026, or 2027 and check the "PyCivil" ribbon tab (core panels plus QA_QC, Datos, Civil3D and Seleccion tools).'
