@@ -16,6 +16,14 @@
     <PackageReference Include="IronPython.StdLib" Version="3.4.3" ExcludeAssets="contentFiles" GeneratePathProperty="true" />
   </ItemGroup>
 
+  <!-- Ship pycivillib Python package alongside the runtime output. -->
+  <ItemGroup>
+    <Content Include="..\..\pycivillib\**\*.py"
+             Link="pycivillib\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Package IronPython's standard library into a single root-level zip for fast offline zipimport. -->
   <Target Name="PackIronPythonStdLib" BeforeTargets="AssignTargetPaths;GetCopyToOutputDirectoryItems" Condition="'$(PkgIronPython_StdLib)' != ''">
     <PropertyGroup>

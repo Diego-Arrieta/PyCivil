@@ -100,6 +100,7 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
 
         DlrScriptEngine? engine = null;
         ScriptScope? scope = null;
+        Dictionary<string, (bool Existed, object? PreviousValue)>? savedBuiltins = null;
         bool shouldShutdownFresh = !usePersistent;
 
         lock (_executionSync)
@@ -126,6 +127,7 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
 
                 scope = engine.CreateScope();
                 InjectVariables(scope, context);
+                savedBuiltins = ApplyBuiltins(engine, context);
 
                 var compilerOptions = (PythonCompilerOptions)engine.GetCompilerOptions(scope);
                 compilerOptions.ModuleName = "__main__";
@@ -201,6 +203,9 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
             {
                 if (engine is not null)
                 {
+                    if (savedBuiltins is not null)
+                        RestoreBuiltins(engine, savedBuiltins);
+
                     if (scope is not null && !usePersistent)
                         ClearScopeVariables(scope);
 
@@ -282,6 +287,61 @@ public sealed class IronPythonEngine : IScriptEngine, IDisposable
 
         foreach (KeyValuePair<string, object?> entry in context.Variables)
             scope.SetVariable(entry.Key, entry.Value);
+    }
+
+    private static Dictionary<string, (bool Existed, object? PreviousValue)> ApplyBuiltins(
+        DlrScriptEngine engine,
+        ScriptExecutionContext context)
+    {
+        var saved = new Dictionary<string, (bool, object?)>(StringComparer.Ordinal);
+        ScriptScope builtins = engine.GetBuiltinModule();
+
+        string commandDir = !string.IsNullOrWhiteSpace(context.CommandDirectory)
+            ? context.CommandDirectory
+            : SafeDirectoryName(context.ScriptPath);
+
+        void SetTracked(string name, object? value)
+        {
+            if (!saved.ContainsKey(name))
+            {
+                bool existed = builtins.TryGetVariable(name, out object? prev);
+                saved[name] = (existed, prev);
+            }
+
+            builtins.SetVariable(name, value);
+        }
+
+        SetTracked("__commandpath__", commandDir);
+        SetTracked("__commandname__", context.CommandName);
+        SetTracked("__commanduniqueid__", context.CommandUniqueId ?? context.CommandName);
+        SetTracked("__extensionpath__", context.ExtensionRoot ?? string.Empty);
+        SetTracked("__shiftclick__", context.IsShiftClick);
+
+        foreach (KeyValuePair<string, object?> entry in context.BuiltinVariables)
+            SetTracked(entry.Key, entry.Value);
+
+        return saved;
+    }
+
+    private static void RestoreBuiltins(
+        DlrScriptEngine engine,
+        Dictionary<string, (bool Existed, object? PreviousValue)> saved)
+    {
+        try
+        {
+            ScriptScope builtins = engine.GetBuiltinModule();
+            foreach (KeyValuePair<string, (bool Existed, object? PreviousValue)> entry in saved)
+            {
+                if (entry.Value.Existed)
+                    builtins.SetVariable(entry.Key, entry.Value.PreviousValue);
+                else
+                    builtins.RemoveVariable(entry.Key);
+            }
+        }
+        catch
+        {
+            // Best-effort builtin restoration.
+        }
     }
 
     private static void ClearScopeVariables(ScriptScope scope)

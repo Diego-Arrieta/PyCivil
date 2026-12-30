@@ -29,6 +29,13 @@ public sealed record ScriptExecutionContext
     public IReadOnlyDictionary<string, object?> Variables { get; init; } =
         new Dictionary<string, object?>();
 
+    /// <summary>
+    /// Host variables also mirrored onto Python <c>builtins</c> for the duration of execution so
+    /// imported modules (such as <c>pycivil.output</c> and <c>pycivil.script</c>) can read them.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?> BuiltinVariables { get; init; } =
+        new Dictionary<string, object?>();
+
     /// <summary>Arguments exposed to the script via <c>sys.argv[1:]</c>.</summary>
     public IReadOnlyList<string> Arguments { get; init; } = [];
 
