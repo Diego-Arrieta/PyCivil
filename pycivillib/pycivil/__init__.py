@@ -5,7 +5,7 @@ try:
 except ImportError:
     import __builtin__ as _builtins
 
-VERSION = getattr(_builtins, "__pycivil_version__", "0.2.0")
+VERSION = getattr(_builtins, "__pycivil_version__", "0.3.0")
 
 
 def get_builtin(name, default=None):

@@ -6,43 +6,43 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
 
 ## Structure
 
-- `src/PyCivil.Core/` — Pure `.NET 10` constants, paths, JSON configuration store (`PyCivilConfigStore`), rolling file logger (`PyCivilLogger` / `PyCivilLog`), `HookCatalog`, and extension/`bundle.yaml` parser (`PyCivil.Core.Extensions` via `YamlDotNet 18.1.2`).
+- `src/PyCivil.Core/` — Pure `.NET 10` constants, paths, JSON configuration store (`PyCivilConfigStore`), rolling file logger (`PyCivilLogger` / `PyCivilLog`), `HookCatalog`, `GitExtensionService`, `ReleaseUpdateChecker`, and extension/`bundle.yaml` parser (`PyCivil.Core.Extensions` via `YamlDotNet 18.1.2`).
 - `src/PyCivil.Runtime/` — Embedded **IronPython 3.4.3** engine (`IronPythonEngine`), interactive REPL (`IronPythonReplSession`), engine cache (`ScriptEngineManager`), hierarchical `sys.path` builder (`ScriptPathBuilder`), builtin bridge, `pycivillib/`, and offline `lib/ironpython-stdlib.zip`.
-- `src/PyCivil.UI/` — Interactive HTML/Markdown output console (`OutputWindow`, `Markdig 1.8.0`, `Microsoft.Web.WebView2` with pure-WPF fallback), WPF forms framework, non-modal `PythonShellWindow`, `SettingsDialog`, and `ExtensionsManagerDialog`.
-- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder, `SessionManager` (live reload + `WSCURRENT` persistence), `HookRegistry` / `HookDispatcher`, `PythonShellHost`, `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
-- `src/PyCivil.CLI/` — `pycivil` .NET 10 CLI tool (`env`, `doctor`, `attach`, `detach`, `extensions`, `run`).
+- `src/PyCivil.UI/` — Interactive HTML/Markdown output console (`OutputWindow`, `Markdig 1.8.0`, `Microsoft.Web.WebView2` with pure-WPF fallback), WPF forms framework, non-modal `PythonShellWindow`, `CommandPaletteDialog`, `SettingsDialog`, and `ExtensionsManagerDialog` (with Git clone/pull support).
+- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder (with unlocked light/dark PNG icons), `SessionManager` (live reload + `WSCURRENT` persistence), `HookRegistry` / `HookDispatcher`, `PythonShellHost`, `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
+- `src/PyCivil.CLI/` — `pycivil` .NET 10 CLI tool (`env`, `doctor`, `attach`, `detach`, `extensions list|add|remove|enable|disable|install|update`, `update --check`, `run`).
 - `pycivillib/pycivil/` — Full Pythonic API (IronPython 3.4.3 compatible, no f-strings):
-  - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.preflight`, `pycivil.userconfig`, `pycivil.coreutils`
-  - `pycivil.civil` (`Transaction`, `geom`, `units`, `selection`, `layers`, `blocks`, `surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `cogo_points`, `sample_lines`, `property_sets`)
+  - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.preflight` (7 checks), `pycivil.userconfig`, `pycivil.coreutils`
+  - `pycivil.civil` (20 modules: `Transaction`, `geom`, `units`, `selection`, `layers`, `blocks`, `modify`, `surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `pressure_pipes`, `sites`, `parcels`, `styles`, `cogo_points`, `sample_lines`, `property_sets`)
 - `extensions/`:
-  - `PyCivilCore.extension` — Core tab (`Reload`, `RunScript`, `PythonShell`, `Extensions`, `Settings`, `Inspector`, `Logs`, `Diagnostics`, `About`, `Hooks`, `Docs`).
-  - `PyCivilTools.extension` — Bundled Civil 3D suite (`CivilReport`, `PreflightQA`, `ExportCogoCSV`, `ImportCogoCSV`, `AuditDrawing`).
+  - `PyCivilCore.extension` — Core tab (`Reload`, `Search`, `RunScript`, `PythonShell`, `Extensions`, `Settings`, `Inspector`, `Logs`, `Diagnostics`, `About`, `Hooks`, `Update`, `Docs`) with light/dark PNG icons.
+  - `PyCivilTools.extension` — Bundled Civil 3D suite across 4 panels & 14 tools (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) with light/dark PNG icons.
 - `examples/` — Standalone scripts (`01`–`09`) and `PyCivilExamples.extension` sample ribbon tab.
+- `tools/generate-icons.ps1` — Reproducible WPF renderer generating 32×32 light/dark PNG icons for all extension buttons.
 - `tests/` — xUnit test suites (`PyCivil.Core.Tests`, `PyCivil.Runtime.Tests`, `PyCivil.UI.Tests`).
-- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.2.0.msi`), and GitHub Actions CI.
+- `Bundle/`, `Installer/` & `.github/workflows/build.yml` — `.bat` / `.ps1` packaging scripts, per-user WiX v5 MSI (`dist\PyCivil-v0.3.0.msi`), and GitHub Actions CI.
 
 ## Built-in Commands
 
-`PYCIVILINFO`, `PYCIVILRELOAD`, `PYCIVILRUN`, `PYCIVILRUNFILE`, `PYCIVILSHELL`, `PYCIVILSETTINGS`, `PYCIVILEXTMGR`, `PYCIVILEXTENSIONS`, `PYCIVILHOOKS`, `PYCIVILOUTPUT`, `PYCIVILNAV`, `PYCIVILDEPS`, `PYCIVILLOGS`, `PYCIVILLOGFOLDER`, `PYCIVILCONFIG`.
+`PYCIVILINFO`, `PYCIVILRELOAD`, `PYCIVILSEARCH`, `PYCIVILRUN`, `PYCIVILRUNFILE`, `PYCIVILSHELL`, `PYCIVILSETTINGS`, `PYCIVILEXTMGR`, `PYCIVILEXTENSIONS`, `PYCIVILUPDATE`, `PYCIVILHOOKS`, `PYCIVILOUTPUT`, `PYCIVILNAV`, `PYCIVILDEPS`, `PYCIVILLOGS`, `PYCIVILLOGFOLDER`, `PYCIVILCONFIG`.
 
 ## Build, Test & CLI
 
 ```powershell
 dotnet build PyCivil.slnx -c Debug
 dotnet test PyCivil.slnx -c Debug --no-build
+pwsh -NoProfile -File tools\generate-icons.ps1
 pwsh -NoProfile -File Bundle\package.ps1
 pwsh -NoProfile -File Installer\build-msi.ps1
 
 # CLI (pycivil)
 dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- doctor
-dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- run examples\scripts\01_hello_pycivil.py
+dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- update --check
+dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- extensions install <git-url>
+dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- run examples\scripts\01_drawing_summary.py
 ```
 
-## Roadmap
+## Releases
 
-1. **Phase 0–4 — MVP (Done)**: `.NET 10` scaffold, `AssemblyBootstrap`, config/logging, IronPython 3.4.3 + offline stdlib, `bundle.yaml` parser, dynamic ribbon, live `PYCIVILRELOAD`, Autoloader fix, and `examples/`.
-2. **Phase 5 (Done)**: Interactive HTML/Markdown output console (`WebView2` + WPF fallback), `pycivil.output`, SVG charts, and `pycivil://` selection/zoom bridge (`PYCIVILNAV`).
-3. **Phase 6 (Done)**: Pythonic `pycivil.civil` wrapper for Civil 3D 2026, `pycivil.coreutils`, `pycivil.userconfig`, expanded `pycivil.script`, and session envvars.
-4. **Phase 7 (Done)**: WPF forms framework (`pycivil.forms`) & dockable `PaletteSet` (`pycivil.forms.dockable`).
-5. **Phase 8 (Done)**: Event hooks system (`HookCatalog`, `HookRegistry`, `HookDispatcher`, `pycivil.hooks`, `PYCIVILHOOKS`, clean reload deduplication).
-6. **Phase 9 (Done)**: `PythonShellWindow` REPL (`PYCIVILSHELL`), `SettingsDialog` (`PYCIVILSETTINGS`), `ExtensionsManagerDialog` (`PYCIVILEXTMGR`), `pycivil.preflight`, upgraded `PyCivilCore.extension`, `PyCivilTools.extension`, `pycivil` CLI, PowerShell bundle scripts, and GitHub Actions CI.
+- **v0.2.0**: Phases 0–9 complete (core host, IronPython 3.4.3, dynamic ribbon, output console, `pycivil.civil`, WPF forms & `PaletteSet`, event hooks, Python Shell REPL, Settings/Extensions dialogs, `pycivil.preflight`, `pycivil` CLI, WiX v5 MSI, CI).
+- **v0.3.0**: Light/dark PNG icons for all buttons (70 generated PNGs), Spotlight-style `PYCIVILSEARCH` command palette, Git extension install/pull (`ExtensionsManagerDialog` + CLI), `PYCIVILUPDATE` GitHub release checker, 5 new `pycivil.civil` modules (`sites`, `parcels`, `pressure_pipes`, `styles`, `modify`), 3 new `preflight` checks, and `PyCivilTools.extension` expanded to 4 panels / 14 tools.

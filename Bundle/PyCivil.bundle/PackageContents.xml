@@ -2,7 +2,7 @@
 <ApplicationPackage SchemaVersion="1.0"
                     AutodeskProduct="AutoCAD"
                     ProductType="Application"
-                    AppVersion="0.2.0"
+                    AppVersion="0.3.0"
                     ProductCode="{B8F1C4A2-7D39-4E60-9A15-3C6E8F2D1B90}"
                     Name="PyCivil"
                     Author="Diego-Arrieta"
@@ -20,7 +20,7 @@
     <!-- LoadOnAutoCADStartup is the documented Autodesk Autoloader attribute for .NET bundles. -->
     <ComponentEntry AppName="PyCivil"
                     AppType=".NET"
-                    Version="0.2.0"
+                    Version="0.3.0"
                     ModuleName="./Contents/PyCivil.Civil3D.dll"
                     AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2026."
                     LoadOnAutoCADStartup="True"
