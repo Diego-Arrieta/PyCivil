@@ -1,0 +1,8 @@
+title:
+  es_es: Ejemplos Civil 3D
+  en_us: Civil 3D Examples
+layout:
+  - ResumenDibujo
+  - Reportes
+  - "---"
+  - Utilidades

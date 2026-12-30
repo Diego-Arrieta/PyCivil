@@ -1,0 +1,6 @@
+title:
+  es_es: Exportar Puntos COGO (CSV)
+  en_us: Export COGO Points (CSV)
+tooltip:
+  es_es: Exporta los puntos COGO a %TEMP%\pycivil_cogo_points.csv.
+  en_us: Exports COGO points to %TEMP%\pycivil_cogo_points.csv.

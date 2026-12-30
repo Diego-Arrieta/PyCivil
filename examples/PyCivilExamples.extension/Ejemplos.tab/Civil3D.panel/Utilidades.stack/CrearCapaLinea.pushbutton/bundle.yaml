@@ -1,0 +1,6 @@
+title:
+  es_es: Demo Capa + Linea
+  en_us: Demo Layer + Line
+tooltip:
+  es_es: Crea la capa PYCIVIL_DEMO, una linea y una etiqueta de texto (compatible con UNDO).
+  en_us: Creates layer PYCIVIL_DEMO, a line, and a text label (UNDO-friendly).

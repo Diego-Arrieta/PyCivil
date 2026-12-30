@@ -1,0 +1,10 @@
+title:
+  es_es: Reportes\nCivil 3D
+  en_us: Civil 3D\nReports
+tooltip:
+  es_es: Menu desplegable con reportes de superficies, alineamientos, corredores, perfiles y puntos COGO.
+  en_us: Pulldown menu with surface, alignment, corridor, profile, and COGO point reports.
+layout:
+  - SuperficiesAlineamientos
+  - CorredoresPerfiles
+  - ExportarCOGO

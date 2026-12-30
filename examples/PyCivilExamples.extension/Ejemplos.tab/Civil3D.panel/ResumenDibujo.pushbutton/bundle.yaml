@@ -1,0 +1,7 @@
+title:
+  es_es: Resumen\nDibujo
+  en_us: Drawing\nSummary
+tooltip:
+  es_es: Muestra un resumen de entidades AutoCAD y objetos Civil 3D usando lib/c3d_helpers.py.
+  en_us: Shows a summary of AutoCAD entities and Civil 3D objects using lib/c3d_helpers.py.
+author: Diego-Arrieta

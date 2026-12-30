@@ -27,6 +27,28 @@ public sealed class PyCivilCoreExtensionTests
         Assert.Contains(panel.Children, c => c.Name == "Docs" && c.Kind == BundleKind.UrlButton);
     }
 
+    [Fact]
+    public void RepositoryExampleExtension_ParsesWithZeroDiagnostics()
+    {
+        string repoRoot = FindRepoRoot();
+        string extDir = Path.Combine(repoRoot, "examples", "PyCivilExamples.extension");
+        Assert.True(Directory.Exists(extDir), $"Example extension not found at '{extDir}'.");
+
+        ParsedExtension ext = ExtensionParser.ParseExtension(
+            extDir,
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+
+        Assert.True(ext.IsEnabled);
+        Assert.Empty(ext.Diagnostics);
+        Assert.NotNull(ext.StartupScriptPath);
+        Assert.NotNull(ext.LibDirectoryPath);
+
+        ParsedComponent panel = ext.Tabs.Single().Children.Single();
+        Assert.Contains(panel.Children, c => c.Name == "ResumenDibujo" && c.HasConfigScript);
+        Assert.Contains(panel.Children, c => c.Name == "Reportes" && c.Kind == BundleKind.Pulldown && c.Children.Count == 3);
+        Assert.Contains(panel.Children, c => c.Name == "Utilidades" && c.Kind == BundleKind.Stack && c.Children.Count == 2);
+    }
+
     private static string FindRepoRoot()
     {
         string? dir = AppContext.BaseDirectory;
