@@ -41,6 +41,7 @@
         <Command Local="PYCIVILSHELL" Global="PYCIVILSHELL" />
         <Command Local="PYCIVILSETTINGS" Global="PYCIVILSETTINGS" />
         <Command Local="PYCIVILEXTMGR" Global="PYCIVILEXTMGR" />
+        <Command Local="PYCIVILSEARCH" Global="PYCIVILSEARCH" />
       </Commands>
     </ComponentEntry>
 

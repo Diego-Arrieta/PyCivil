@@ -7,6 +7,7 @@ using PyCivil.Civil3D.Ribbon;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Core.Extensions;
+using PyCivil.UI.Tools;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace PyCivil.Civil3D.Session;
@@ -145,6 +146,111 @@ internal sealed class SessionManager
             LibraryPaths = CurrentDiscovery.LibraryPaths,
         };
         return true;
+    }
+
+    public IReadOnlyList<CommandPaletteItem> GetPaletteItems()
+    {
+        var items = new List<CommandPaletteItem>();
+        foreach (ParsedComponent tab in CurrentDiscovery.MergedTabs)
+        {
+            foreach (ParsedComponent panel in tab.Children)
+            {
+                if (panel.Kind != BundleKind.Panel || panel.IsExcludedByLayout)
+                    continue;
+
+                CollectPaletteItemsRecursive(panel.Children, tab.DisplayName, panel.DisplayName, items);
+            }
+        }
+
+        return items;
+    }
+
+    public bool TryExecutePaletteItem(CommandPaletteItem item)
+    {
+        if (item is null)
+            return false;
+
+        try
+        {
+            if (string.Equals(item.Kind, nameof(BundleKind.UrlButton), StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(item.Hyperlink))
+            {
+                Process.Start(new ProcessStartInfo(item.Hyperlink) { UseShellExecute = true });
+                return true;
+            }
+
+            if (string.Equals(item.Kind, nameof(BundleKind.LinkButton), StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(item.CommandName))
+            {
+                Document? doc = AcadApp.DocumentManager.MdiActiveDocument;
+                if (doc is not null)
+                {
+                    doc.SendStringToExecute($"{item.CommandName} ", activate: true, wrapUpInactiveDoc: false, echoCommand: true);
+                    return true;
+                }
+
+                PyCivilApp.WriteToEditor($"Run command '{item.CommandName}' with an active drawing.");
+                return false;
+            }
+
+            if (TryResolveCommand(item.UniqueId, out ScriptExecutionRequest? request) && request is not null)
+            {
+                Document? doc = AcadApp.DocumentManager.MdiActiveDocument;
+                if (doc is not null)
+                {
+                    CommandQueue.Enqueue(request);
+                    doc.SendStringToExecute("PYCIVILRUN ", activate: true, wrapUpInactiveDoc: false, echoCommand: false);
+                    return true;
+                }
+
+                ScriptRunner.RunRequest(request, activeDoc: null);
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            PyCivilLog.Error("Palette", $"Failed to execute palette item '{item.UniqueId}'.", ex, notifyEditor: true);
+        }
+
+        return false;
+    }
+
+    private static void CollectPaletteItemsRecursive(
+        IReadOnlyList<ParsedComponent> components,
+        string tabName,
+        string panelName,
+        List<CommandPaletteItem> output)
+    {
+        foreach (ParsedComponent comp in components)
+        {
+            if (comp.IsExcludedByLayout ||
+                comp.Kind is BundleKind.Separator or BundleKind.Slideout or BundleKind.NoButton)
+            {
+                continue;
+            }
+
+            if (BundleKindResolver.IsContainer(comp.Kind))
+            {
+                CollectPaletteItemsRecursive(comp.Children, tabName, panelName, output);
+                continue;
+            }
+
+            if (comp.Kind is BundleKind.PushButton or BundleKind.SmartButton or BundleKind.LinkButton or BundleKind.UrlButton)
+            {
+                output.Add(new CommandPaletteItem
+                {
+                    UniqueId = comp.UniqueId,
+                    DisplayName = comp.DisplayName,
+                    TabName = tabName,
+                    PanelName = panelName,
+                    Tooltip = comp.Tooltip,
+                    Kind = comp.Kind.ToString(),
+                    CommandName = comp.CommandName,
+                    Hyperlink = comp.Hyperlink,
+                    ScriptPath = comp.ScriptPath,
+                });
+            }
+        }
     }
 
     public void Terminate()

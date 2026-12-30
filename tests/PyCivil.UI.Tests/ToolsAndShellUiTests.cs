@@ -94,6 +94,87 @@ public sealed class ToolsAndShellUiTests
         });
     }
 
+    [Fact]
+    public void CommandPaletteItem_Filter_SupportsMultiTokenAndRecents()
+    {
+        var items = new[]
+        {
+            new CommandPaletteItem
+            {
+                UniqueId = "ext.qa.preflight",
+                DisplayName = "Preflight QA/QC",
+                TabName = "PyCivil Tools",
+                PanelName = "QA_QC",
+                Tooltip = "Ejecuta validaciones QA/QC",
+                Kind = "PushButton",
+            },
+            new CommandPaletteItem
+            {
+                UniqueId = "ext.data.cogo_export",
+                DisplayName = "Exportar COGO CSV",
+                TabName = "PyCivil Tools",
+                PanelName = "Datos",
+                Tooltip = "Exporta puntos COGO",
+                Kind = "PushButton",
+            },
+            new CommandPaletteItem
+            {
+                UniqueId = "ext.core.reload",
+                DisplayName = "Reload",
+                TabName = "PyCivil",
+                PanelName = "PyCivil",
+                Tooltip = "Recarga extensiones",
+                Kind = "LinkButton",
+                CommandName = "PYCIVILRELOAD",
+            },
+        };
+
+        IReadOnlyList<CommandPaletteItem> multi = CommandPaletteItem.Filter(items, "cogo csv");
+        Assert.Single(multi);
+        Assert.Equal("ext.data.cogo_export", multi[0].UniqueId);
+
+        IReadOnlyList<CommandPaletteItem> ordered = CommandPaletteItem.Filter(items, "", ["ext.core.reload"]);
+        Assert.Equal("ext.core.reload", ordered[0].UniqueId);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommandPaletteDialog_InstantiatesAndFiltersOnSta(bool darkTheme)
+    {
+        RunOnSta(() =>
+        {
+            var items = new[]
+            {
+                new CommandPaletteItem
+                {
+                    UniqueId = "a.b.search",
+                    DisplayName = "Buscar",
+                    TabName = "PyCivil",
+                    PanelName = "PyCivil",
+                    Kind = "LinkButton",
+                    CommandName = "PYCIVILSEARCH",
+                },
+                new CommandPaletteItem
+                {
+                    UniqueId = "a.b.shell",
+                    DisplayName = "Python Shell",
+                    TabName = "PyCivil",
+                    PanelName = "PyCivil",
+                    Kind = "LinkButton",
+                    CommandName = "PYCIVILSHELL",
+                },
+            };
+
+            var dialog = new CommandPaletteDialog(items, darkTheme: darkTheme);
+            Assert.Equal(2, dialog.VisibleItems.Count);
+            dialog.ApplyFilter("shell");
+            Assert.Single(dialog.VisibleItems);
+            Assert.Equal("Python Shell", dialog.VisibleItems[0].DisplayLabel);
+            dialog.Close();
+        });
+    }
+
     private static void RunOnSta(Action action)
     {
         Exception? captured = null;

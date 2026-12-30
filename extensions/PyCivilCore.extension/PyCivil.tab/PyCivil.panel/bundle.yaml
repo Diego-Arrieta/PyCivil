@@ -3,6 +3,7 @@ title:
   es_es: PyCivil
 layout:
   - Reload
+  - Search
   - RunScript
   - PythonShell
   - Extensions

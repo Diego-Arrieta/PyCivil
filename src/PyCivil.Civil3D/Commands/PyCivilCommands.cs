@@ -26,6 +26,34 @@ namespace PyCivil.Civil3D.Commands;
 /// </summary>
 public sealed class PyCivilCommands
 {
+    private static readonly List<string> s_recentPaletteIds = [];
+
+    [CommandMethod("PYCIVILSEARCH", CommandFlags.Session)]
+    public void SearchCommands()
+    {
+        PyCivilLog.Info("Commands", "Executed PYCIVILSEARCH");
+        IReadOnlyList<CommandPaletteItem> items = PyCivilApp.Session.GetPaletteItems();
+
+        if (!PyCivilApp.IsGuiSession)
+        {
+            PyCivilApp.WriteToEditor($"Indexed commands available for search: {items.Count}");
+            return;
+        }
+
+        var dialog = new CommandPaletteDialog(items, s_recentPaletteIds, RibbonIconLoader.IsDarkTheme());
+        AttachDialogOwner(dialog);
+        if (dialog.ShowDialog() != true || dialog.SelectedItem is null)
+            return;
+
+        CommandPaletteItem picked = dialog.SelectedItem;
+        s_recentPaletteIds.RemoveAll(id => string.Equals(id, picked.UniqueId, StringComparison.OrdinalIgnoreCase));
+        s_recentPaletteIds.Insert(0, picked.UniqueId);
+        if (s_recentPaletteIds.Count > 10)
+            s_recentPaletteIds.RemoveRange(10, s_recentPaletteIds.Count - 10);
+
+        PyCivilApp.Session.TryExecutePaletteItem(picked);
+    }
+
     [CommandMethod("PYCIVILINFO", CommandFlags.Session)]
     public void ShowInfo()
     {
