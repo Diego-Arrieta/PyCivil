@@ -11,4 +11,28 @@
     <ProjectReference Include="..\PyCivil.Core\PyCivil.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="IronPython" Version="3.4.3" />
+    <PackageReference Include="IronPython.StdLib" Version="3.4.3" ExcludeAssets="contentFiles" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- Package IronPython's standard library into a single root-level zip for fast offline zipimport. -->
+  <Target Name="PackIronPythonStdLib" BeforeTargets="AssignTargetPaths;GetCopyToOutputDirectoryItems" Condition="'$(PkgIronPython_StdLib)' != ''">
+    <PropertyGroup>
+      <_IronPythonStdLibDir>$(PkgIronPython_StdLib)\content\lib</_IronPythonStdLibDir>
+      <_IronPythonStdLibZip>$(IntermediateOutputPath)ironpython-stdlib.zip</_IronPythonStdLibZip>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)" Condition="!Exists('$(_IronPythonStdLibZip)')" />
+    <ZipDirectory SourceDirectory="$(_IronPythonStdLibDir)"
+                  DestinationFile="$(_IronPythonStdLibZip)"
+                  Overwrite="true"
+                  Condition="Exists('$(_IronPythonStdLibDir)') AND !Exists('$(_IronPythonStdLibZip)')" />
+    <ItemGroup Condition="Exists('$(_IronPythonStdLibZip)')">
+      <Content Include="$(_IronPythonStdLibZip)"
+               Link="lib\ironpython-stdlib.zip"
+               CopyToOutputDirectory="PreserveNewest"
+               CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>
