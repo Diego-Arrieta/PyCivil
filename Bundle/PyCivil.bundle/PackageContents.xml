@@ -35,6 +35,8 @@
         <Command Local="PYCIVILLOGS" Global="PYCIVILLOGS" />
         <Command Local="PYCIVILLOGFOLDER" Global="PYCIVILLOGFOLDER" />
         <Command Local="PYCIVILCONFIG" Global="PYCIVILCONFIG" />
+        <Command Local="PYCIVILOUTPUT" Global="PYCIVILOUTPUT" />
+        <Command Local="PYCIVILNAV" Global="PYCIVILNAV" />
       </Commands>
     </ComponentEntry>
 
