@@ -10,7 +10,7 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
 - `src/PyCivil.Runtime/` — Embedded **IronPython 3.4.3** engine (`IronPythonEngine`), interactive REPL (`IronPythonReplSession`), engine cache (`ScriptEngineManager`), hierarchical `sys.path` builder (`ScriptPathBuilder`), builtin bridge, `pycivillib/`, and offline `lib/ironpython-stdlib.zip`.
 - `src/PyCivil.UI/` — Interactive HTML/Markdown output console (`OutputWindow`, `Markdig 1.8.0`, `Microsoft.Web.WebView2` with pure-WPF fallback), WPF forms framework, non-modal `PythonShellWindow`, `CommandPaletteDialog`, `SettingsDialog`, and `ExtensionsManagerDialog` (with Git clone/pull support).
 - `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder (with unlocked light/dark PNG icons), `SessionManager` (live reload + `WSCURRENT` persistence), `HookRegistry` / `HookDispatcher`, `PythonShellHost`, `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
-- `src/PyCivil.CLI/` — `pycivil` .NET 10 CLI tool (`env`, `doctor`, `attach`, `detach`, `extensions list|add|remove|enable|disable|install|update`, `update --check`, `run`).
+- `src/PyCivil.CLI/` — `pycivil` .NET 10 CLI tool (`env`, `doctor`, `attach`, `detach`, `extensions list|add|remove|enable|disable|install|update`, `update --check`, `run`, `mcp`).
 - `pycivillib/pycivil/` — Full Pythonic API (IronPython 3.4.3 compatible, no f-strings):
   - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.preflight` (7 checks), `pycivil.userconfig`, `pycivil.coreutils`
   - `pycivil.civil` (20 modules: `Transaction`, `geom`, `units`, `selection`, `layers`, `blocks`, `modify`, `surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `pressure_pipes`, `sites`, `parcels`, `styles`, `cogo_points`, `sample_lines`, `property_sets`)
@@ -40,6 +40,9 @@ dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- doctor
 dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- update --check
 dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- extensions install <git-url>
 dotnet run --project src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -- run examples\scripts\01_drawing_summary.py
+
+# Connect CLI + MCP server to Antigravity (agy)
+pwsh -NoProfile -File tools\install-agy-plugin.ps1
 ```
 
 ## Releases

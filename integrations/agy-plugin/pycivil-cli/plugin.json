@@ -1,0 +1,23 @@
+{
+  "name": "pycivil-cli",
+  "displayName": "PyCivil CLI",
+  "version": "0.3.0",
+  "description": "Connects the PyCivil CLI and headless Civil 3D 2026 IronPython 3.4.3 runner to Antigravity via MCP and skill guidance.",
+  "author": {
+    "name": "Diego-Arrieta"
+  },
+  "repository": "https://github.com/Diego-Arrieta/PyCivil",
+  "keywords": [
+    "pycivil",
+    "civil3d",
+    "autocad",
+    "ironpython",
+    "cli",
+    "mcp"
+  ],
+  "suggestedPrompts": [
+    "Ejecuta pycivil doctor para validar mi instalación de PyCivil y Civil 3D 2026.",
+    "Lista las extensiones instaladas en PyCivil.",
+    "Ejecuta un script IronPython en headless contra un DWG usando pycivil."
+  ]
+}

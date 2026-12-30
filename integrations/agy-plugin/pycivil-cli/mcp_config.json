@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pycivil": {
+      "command": "pycivil",
+      "args": ["mcp"]
+    }
+  }
+}

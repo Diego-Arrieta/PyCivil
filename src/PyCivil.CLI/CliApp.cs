@@ -67,6 +67,7 @@ public sealed class CliApp
             "extensions" or "ext" => RunExtensions(rest),
             "update" => RunUpdate(rest),
             "run" => RunScript(rest),
+            "mcp" => RunMcpServer(),
             _ => UnknownCommand(args[0]),
         };
     }
@@ -96,6 +97,7 @@ public sealed class CliApp
         _stdout.WriteLine("  pycivil extensions update [<name>|--all] Pull Git-based extensions");
         _stdout.WriteLine("  pycivil update [--check]                 Check GitHub Releases for updates");
         _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--dll <PyCivil.Civil3D.dll>]");
+        _stdout.WriteLine("  pycivil mcp                              Start MCP stdio server (for agy)");
         return 0;
     }
 
@@ -365,6 +367,24 @@ public sealed class CliApp
         }
 
         return 0;
+    }
+
+    private int RunMcpServer()
+    {
+        var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        using var input = new StreamReader(Console.OpenStandardInput(), utf8NoBom, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
+        using var output = new StreamWriter(Console.OpenStandardOutput(), utf8NoBom) { AutoFlush = true };
+
+        var server = new McpServer(input, output, cliArgs =>
+        {
+            using var stdout = new StringWriter();
+            using var stderr = new StringWriter();
+            var runner = new CliApp(stdout, stderr, _paths, _bundleDestination, _acadDir, _httpHandler);
+            int code = runner.Run(cliArgs);
+            return (code, stdout.ToString(), stderr.ToString());
+        });
+
+        return server.RunLoop();
     }
 
     private int RunScript(string[] args)

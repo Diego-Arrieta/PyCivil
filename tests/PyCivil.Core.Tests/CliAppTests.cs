@@ -117,6 +117,56 @@ public sealed class CliAppTests : IDisposable
         Assert.Contains("Update available", stdout.ToString());
     }
 
+    [Fact]
+    public void McpServer_HandlesInitializeListCallAndUnknownMethod()
+    {
+        string? observedTempFile = null;
+        string requests = string.Join('\n',
+        [
+            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""",
+            """{"jsonrpc":"2.0","method":"notifications/initialized"}""",
+            """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""",
+            """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pycivil_env","arguments":{}}}""",
+            """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"pycivil_run_script","arguments":{"code":"print('hi')"}}}""",
+            """{"jsonrpc":"2.0","id":5,"method":"nope/unknown"}""",
+        ]);
+
+        using var input = new StringReader(requests);
+        using var output = new StringWriter();
+        var server = new McpServer(input, output, args =>
+        {
+            if (args[0] == "env")
+                return (0, "ENV_OK", string.Empty);
+
+            if (args[0] == "run")
+            {
+                observedTempFile = args[1];
+                Assert.True(File.Exists(observedTempFile));
+                return (0, "RUN_OK", string.Empty);
+            }
+
+            return (1, string.Empty, "unexpected");
+        });
+
+        Assert.Equal(0, server.RunLoop());
+        Assert.NotNull(observedTempFile);
+        Assert.False(File.Exists(observedTempFile));
+
+        string[] lines = output.ToString()
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(5, lines.Length);
+        Assert.Contains("protocolVersion", lines[0]);
+        Assert.Contains("pycivil_env", lines[1]);
+        Assert.Contains("pycivil_doctor", lines[1]);
+        Assert.Contains("pycivil_extensions_list", lines[1]);
+        Assert.Contains("pycivil_extensions_manage", lines[1]);
+        Assert.Contains("pycivil_run_script", lines[1]);
+        Assert.Contains("pycivil_check_update", lines[1]);
+        Assert.Contains("ENV_OK", lines[2]);
+        Assert.Contains("RUN_OK", lines[3]);
+        Assert.Contains("-32601", lines[4]);
+    }
+
     private sealed class FakeJsonHandler(string json) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
