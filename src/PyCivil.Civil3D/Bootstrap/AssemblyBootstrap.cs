@@ -25,6 +25,14 @@ internal static class AssemblyBootstrap
         "AeciMgdApi64",
     };
 
+    private static readonly string[] DiagnosticPrefixes =
+    [
+        "PyCivil",
+        "IronPython",
+        "Microsoft.Scripting",
+        "Microsoft.Dynamic",
+    ];
+
     private static readonly List<AssemblyLoadContext> s_hookedContexts = [];
     private static readonly List<string> s_notes = [];
     private static readonly object s_sync = new();
@@ -97,9 +105,14 @@ internal static class AssemblyBootstrap
             lines.Add($"Installed       : {s_installed}; hooked ALCs: {s_hookedContexts.Count}; resolves served: {s_resolveCount}");
         }
 
-        lines.Add("Loaded PyCivil assemblies:");
+        lines.Add("Loaded PyCivil & runtime assemblies:");
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()
-                     .Where(a => a.GetName().Name?.StartsWith("PyCivil", StringComparison.OrdinalIgnoreCase) == true)
+                     .Where(a =>
+                     {
+                         string? name = a.GetName().Name;
+                         return name is not null &&
+                             DiagnosticPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+                     })
                      .OrderBy(a => a.GetName().Name, StringComparer.OrdinalIgnoreCase))
         {
             AssemblyLoadContext? alc = AssemblyLoadContext.GetLoadContext(assembly);

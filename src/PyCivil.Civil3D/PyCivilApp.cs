@@ -3,6 +3,7 @@ using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
+using PyCivil.Runtime.IronPython;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 [assembly: ExtensionApplication(typeof(PyCivil.Civil3D.PyCivilApp))]
@@ -18,6 +19,7 @@ public sealed class PyCivilApp : IExtensionApplication
     internal static PyCivilPaths Paths { get; private set; } = new();
     internal static PyCivilConfigStore ConfigStore { get; private set; } = new();
     internal static PyCivilConfig Config { get; private set; } = PyCivilConfig.CreateDefault();
+    internal static IronPythonEngine ScriptEngine { get; private set; } = new();
 
     public void Initialize()
     {
@@ -36,10 +38,16 @@ public sealed class PyCivilApp : IExtensionApplication
             contextProvider: TryGetActiveDocumentName,
             editorNotifier: WriteToEditor);
 
+        ScriptEngine.Dispose();
+        ScriptEngine = new IronPythonEngine(new IronPythonEngineOptions
+        {
+            DefaultPersistentEngine = Config.PersistentEngine,
+        });
+
         string version = PyCivilConstants.GetVersion();
         PyCivilLog.Info(
             "Startup",
-            $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10). Config='{ConfigStore.SettingsFilePath}'",
+            $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10 / {ScriptEngine.EngineName}). Config='{ConfigStore.SettingsFilePath}'",
             notifyEditor: true);
 
         foreach (string warning in configWarnings)
@@ -49,6 +57,7 @@ public sealed class PyCivilApp : IExtensionApplication
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        ScriptEngine.Dispose();
         AssemblyBootstrap.Uninstall();
         PyCivilLog.Shutdown();
     }

@@ -1,12 +1,17 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Civil.ApplicationServices;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
+using PyCivil.Runtime;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace PyCivil.Civil3D.Commands;
@@ -16,6 +21,17 @@ namespace PyCivil.Civil3D.Commands;
 /// </summary>
 public sealed class PyCivilCommands
 {
+    private static readonly HashSet<string> HostAssemblyNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "accoremgd",
+        "acdbmgd",
+        "acmgd",
+        "AeccDbMgd",
+        "AeccPressurePipesMgd",
+        "AdWindows",
+        "AcWindows",
+    };
+
     [CommandMethod("PYCIVILINFO", CommandFlags.Session)]
     public void ShowInfo()
     {
@@ -28,13 +44,78 @@ public sealed class PyCivilCommands
         PyCivilApp.WriteToEditor($"=== {PyCivilConstants.ProductName} v{version} ===");
         PyCivilApp.WriteToEditor($"Host: {PyCivilConstants.TargetHost}");
         PyCivilApp.WriteToEditor($"Runtime: {runtime}");
-        PyCivilApp.WriteToEditor($"Script Engine: {PyCivilConstants.PythonEngineName} (Phase 2)");
+        PyCivilApp.WriteToEditor($"Script Engine: {PyCivilApp.ScriptEngine.EngineName}");
+        PyCivilApp.WriteToEditor($"StdLib: {PyCivilApp.ScriptEngine.StdLibPath ?? "(not found)"}");
         PyCivilApp.WriteToEditor($"Active AutoCAD Document: {acadDocName}");
         PyCivilApp.WriteToEditor($"Civil 3D Document Available: {(hasCivilDoc ? "Yes" : "No")}");
         PyCivilApp.WriteToEditor($"Config File: {PyCivilApp.ConfigStore.SettingsFilePath}");
         PyCivilApp.WriteToEditor($"Log File: {PyCivilLog.CurrentLogFilePath} (Level: {PyCivilApp.Config.LogLevel})");
         PyCivilApp.WriteToEditor(
             $"Extension Dirs: {(PyCivilApp.Config.ExtensionDirectories.Count == 0 ? "(default only)" : string.Join("; ", PyCivilApp.Config.ExtensionDirectories))}");
+    }
+
+    [CommandMethod("PYCIVILRUNFILE")]
+    public void RunScriptFile()
+    {
+        Document? doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null)
+        {
+            PyCivilApp.WriteToEditor("No active AutoCAD document.");
+            return;
+        }
+
+        string? scriptPath = PromptForScriptPath(doc.Editor);
+        if (string.IsNullOrWhiteSpace(scriptPath))
+            return;
+
+        scriptPath = scriptPath.Trim().Trim('"');
+        if (!File.Exists(scriptPath))
+        {
+            PyCivilApp.WriteToEditor($"Script file not found: {scriptPath}");
+            return;
+        }
+
+        object? civilDoc = TryGetCivilDocument();
+        var variables = new Dictionary<string, object?>
+        {
+            ["__acad_doc__"] = doc,
+            ["__db__"] = doc.Database,
+            ["__ed__"] = doc.Editor,
+            ["__civil__"] = civilDoc,
+            ["__pycivil_version__"] = PyCivilConstants.GetVersion(),
+        };
+
+        var context = new ScriptExecutionContext
+        {
+            ScriptPath = Path.GetFullPath(scriptPath),
+            CommandName = Path.GetFileNameWithoutExtension(scriptPath),
+            IsDebugMode = PyCivilApp.Config.DebugMode,
+            PersistentEngine = PyCivilApp.Config.PersistentEngine,
+            ReferencedAssemblies = CollectHostAssemblies(),
+            Variables = variables,
+        };
+
+        PyCivilLog.Info("Runtime", $"Executing script '{context.ScriptPath}'");
+        ScriptExecutionResult result = PyCivilApp.ScriptEngine.ExecuteFile(context);
+
+        if (!string.IsNullOrEmpty(result.StandardOutput))
+        {
+            foreach (string line in result.StandardOutput.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'))
+                doc.Editor.WriteMessage($"\n{line}");
+        }
+
+        if (!result.Success)
+        {
+            string errorText = string.IsNullOrWhiteSpace(result.FormattedError)
+                ? result.StandardError
+                : result.FormattedError;
+
+            PyCivilLog.Error("Runtime", $"Script '{context.CommandName}' failed (exit {result.ExitCode}).\n{errorText}", result.Exception);
+            doc.Editor.WriteMessage($"\n[PyCivil][ERROR] Script failed (exit {result.ExitCode}):\n{errorText}");
+            return;
+        }
+
+        PyCivilLog.Info("Runtime", $"Script '{context.CommandName}' completed in {result.Elapsed.TotalMilliseconds:F1} ms.");
     }
 
     [CommandMethod("PYCIVILDEPS", CommandFlags.Session)]
@@ -149,6 +230,55 @@ public sealed class PyCivilCommands
             "Dynamic extension reload will be available in the extension loader phase (Phase 4).");
     }
 
+    private static string? PromptForScriptPath(Editor editor)
+    {
+        var prompt = new PromptStringOptions("\nEnter Python script path (.py) or press Enter to browse: ")
+        {
+            AllowSpaces = true,
+        };
+
+        PromptResult result = editor.GetString(prompt);
+        if (result.Status != PromptStatus.OK)
+            return null;
+
+        if (!string.IsNullOrWhiteSpace(result.StringResult))
+            return result.StringResult;
+
+        if (!IsFileDialogEnabled())
+            return null;
+
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Select Python script to execute in PyCivil",
+            Filter = "Python scripts (*.py)|*.py|All files (*.*)|*.*",
+            CheckFileExists = true,
+        };
+
+        return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+    }
+
+    private static bool IsFileDialogEnabled()
+    {
+        try
+        {
+            object? value = AcadApp.GetSystemVariable("FILEDIA");
+            return Convert.ToInt32(value, CultureInfo.InvariantCulture) != 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static IReadOnlyList<Assembly> CollectHostAssemblies() =>
+        AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a =>
+            {
+                string? name = a.GetName().Name;
+                return name is not null && HostAssemblyNames.Contains(name);
+            })
+            .ToArray();
+
     private static string GetActiveAcadDocumentName()
     {
         try
@@ -161,21 +291,23 @@ public sealed class PyCivilCommands
         }
     }
 
-    private static bool HasActiveCivilDocument()
+    private static bool HasActiveCivilDocument() => TryGetCivilDocument() is not null;
+
+    private static object? TryGetCivilDocument()
     {
         try
         {
-            return CheckCivilDocumentCore();
+            return GetCivilDocumentCore();
         }
         catch
         {
-            // Running inside plain AutoCAD or accoreconsole.exe without Civil 3D vertical loaded.
-            return false;
+            // Running inside plain AutoCAD or host without Civil 3D vertical initialized.
+            return null;
         }
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool CheckCivilDocumentCore() => CivilApplication.ActiveDocument is not null;
+    private static object? GetCivilDocumentCore() => CivilApplication.ActiveDocument;
 
     private static void WriteDepsLog(IEnumerable<string> lines)
     {
