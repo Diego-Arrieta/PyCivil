@@ -3,7 +3,7 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <!--
-    Per-user MSI installer for PyCivil (Civil 3D 2026).
+    Per-user MSI installer for PyCivil (Civil 3D 2025-2027).
     Installs to: %APPDATA%\Autodesk\ApplicationPlugins\PyCivil.bundle\
     Requires no administrator privileges.
 
@@ -20,7 +20,7 @@
            Compressed="yes"
            InstallerVersion="500">
 
-    <SummaryInformation Description="PyCivil $(var.AppVersion) for Autodesk Civil 3D 2026 (per-user install)" />
+    <SummaryInformation Description="PyCivil $(var.AppVersion) for Autodesk Civil 3D 2025-2027 (per-user install)" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of PyCivil is already installed." />
     <MediaTemplate EmbedCab="yes" />
 

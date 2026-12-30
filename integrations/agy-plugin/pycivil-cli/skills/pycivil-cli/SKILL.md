@@ -1,7 +1,7 @@
 ---
 name: pycivil-cli
 description: >-
-  Use this skill when working with Autodesk Civil 3D 2026 via PyCivil CLI or MCP:
+  Use this skill when working with Autodesk Civil 3D 2025-2027 via PyCivil CLI or MCP:
   inspecting the PyCivil environment, running installation health checks, listing,
   installing, enabling, disabling, or updating PyCivil extensions, checking for
   PyCivil updates, or executing IronPython 3.4.3 scripts headlessly against DWG files.
@@ -9,12 +9,12 @@ description: >-
 
 # PyCivil CLI & MCP Skill
 
-Use the `pycivil` MCP tools (preferred) or the `pycivil` command-line tool to automate and manage PyCivil for Autodesk Civil 3D 2026.
+Use the `pycivil` MCP tools (preferred) or the `pycivil` command-line tool to automate and manage PyCivil for Autodesk Civil 3D 2025-2027.
 
 ## MCP Tools
 
-- `pycivil_env` — Show PyCivil version, .NET runtime, paths, Civil 3D 2026 detection, bundle status, and WebView2 status.
-- `pycivil_doctor` — Run health checks (`[PASS]`/`[WARN]`/`[FAIL]`) on Civil 3D 2026, `accoreconsole.exe`, `PyCivil.bundle`, stdlib, `pycivillib`, and logs.
+- `pycivil_env` — Show PyCivil version, .NET runtime, paths, Civil 3D 2025-2027 detection, bundle status, and WebView2 status.
+- `pycivil_doctor` — Run health checks (`[PASS]`/`[WARN]`/`[FAIL]`) on Civil 3D 2025-2027, `accoreconsole.exe`, `PyCivil.bundle`, stdlib, `pycivillib`, and logs.
 - `pycivil_extensions_list` — List discovered extensions, enabled/disabled status, tab/hook counts, and paths.
 - `pycivil_extensions_manage` — Manage extensions with `action`:
   - `add` / `remove`: add or remove an extra extensions root directory (`target`).

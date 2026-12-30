@@ -5,37 +5,48 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$outDir = Join-Path $repoRoot "src\PyCivil.Civil3D\bin\$Configuration\net10.0-windows"
 $extDir = Join-Path $repoRoot 'extensions'
 $stageDir = Join-Path $repoRoot 'dist'
 $bundleDir = Join-Path $stageDir 'PyCivil.bundle'
 $contentsDir = Join-Path $bundleDir 'Contents'
 $zipPath = Join-Path $stageDir 'PyCivil.zip'
 
-Write-Host "[1/5] Building PyCivil.Civil3D ($Configuration)..."
+$targets = @(
+    @{ Subdir = 'R25'; Tfm = 'net8.0-windows' },
+    @{ Subdir = 'R26'; Tfm = 'net10.0-windows' }
+)
+
+Write-Host "[1/5] Building PyCivil.Civil3D ($Configuration: R25 net8.0 + R26 net10.0)..."
 dotnet build (Join-Path $repoRoot 'src\PyCivil.Civil3D\PyCivil.Civil3D.csproj') -c $Configuration
 if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE" }
 
-Write-Host "[2/5] Staging bundle in $bundleDir ..."
+Write-Host "[2/5] Staging multi-version bundle in $bundleDir ..."
 if (Test-Path -LiteralPath $bundleDir) {
     Remove-Item -LiteralPath $bundleDir -Recurse -Force
 }
 New-Item -ItemType Directory -Path $contentsDir -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PyCivil.bundle\PackageContents.xml') -Destination $bundleDir -Force
-Copy-Item -Path (Join-Path $outDir '*.dll') -Destination $contentsDir -Force
-Copy-Item -LiteralPath (Join-Path $outDir 'PyCivil.Civil3D.deps.json') -Destination $contentsDir -Force
 
-$webViewLoader = Join-Path $outDir 'runtimes\win-x64\native\WebView2Loader.dll'
-if (Test-Path -LiteralPath $webViewLoader) {
-    $nativeDir = Join-Path $contentsDir 'runtimes\win-x64\native'
-    New-Item -ItemType Directory -Path $nativeDir -Force | Out-Null
-    Copy-Item -LiteralPath $webViewLoader -Destination $nativeDir -Force
-    Copy-Item -LiteralPath $webViewLoader -Destination $contentsDir -Force
+foreach ($target in $targets) {
+    $outDir = Join-Path $repoRoot "src\PyCivil.Civil3D\bin\$Configuration\$($target.Tfm)"
+    $targetDir = Join-Path $contentsDir $target.Subdir
+    New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+    Copy-Item -Path (Join-Path $outDir '*.dll') -Destination $targetDir -Force
+    Copy-Item -LiteralPath (Join-Path $outDir 'PyCivil.Civil3D.deps.json') -Destination $targetDir -Force
+
+    $webViewLoader = Join-Path $outDir 'runtimes\win-x64\native\WebView2Loader.dll'
+    if (Test-Path -LiteralPath $webViewLoader) {
+        $nativeDir = Join-Path $targetDir 'runtimes\win-x64\native'
+        New-Item -ItemType Directory -Path $nativeDir -Force | Out-Null
+        Copy-Item -LiteralPath $webViewLoader -Destination $nativeDir -Force
+        Copy-Item -LiteralPath $webViewLoader -Destination $targetDir -Force
+    }
 }
 
-Write-Host '[3/5] Copying stdlib, pycivillib, and extensions ...'
+Write-Host '[3/5] Copying shared stdlib, pycivillib, and extensions ...'
+$sharedOut = Join-Path $repoRoot "src\PyCivil.Civil3D\bin\$Configuration\net8.0-windows"
 foreach ($folder in @('lib', 'pycivillib')) {
-    $src = Join-Path $outDir $folder
+    $src = Join-Path $sharedOut $folder
     if (Test-Path -LiteralPath $src) {
         Copy-Item -LiteralPath $src -Destination (Join-Path $contentsDir $folder) -Recurse -Force
     }

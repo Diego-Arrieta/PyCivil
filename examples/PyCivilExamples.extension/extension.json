@@ -4,5 +4,5 @@
   "author": "Diego-Arrieta",
   "url": "https://github.com/Diego-Arrieta/PyCivil",
   "type": "extension",
-  "min_c3d_ver": 2026
+  "min_c3d_ver": 2025
 }

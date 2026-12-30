@@ -6,23 +6,21 @@
                     ProductCode="{B8F1C4A2-7D39-4E60-9A15-3C6E8F2D1B90}"
                     Name="PyCivil"
                     Author="Diego-Arrieta"
-                    Description="pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2026."
+                    Description="pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2025-2027."
                     SupportedLocales="en-US;es-ES">
 
-  <Components Description="Civil 3D 2026 (x64)">
-
-    <!-- AutoCAD 2026 = R25.1. 'AutoCAD*' includes verticals such as Civil 3D. -->
+  <!-- Civil 3D 2025 (R25.0) and 2026 (R25.1): net8.0-windows build, forward-compatible on .NET 8 and .NET 10. -->
+  <Components Description="Civil 3D 2025-2026 (x64, R25.0-R25.1)">
     <RuntimeRequirements OS="Win64"
                          Platform="AutoCAD*"
-                         SeriesMin="R25.1"
+                         SeriesMin="R25.0"
                          SeriesMax="R25.1" />
 
-    <!-- LoadOnAutoCADStartup is the documented Autodesk Autoloader attribute for .NET bundles. -->
     <ComponentEntry AppName="PyCivil"
                     AppType=".NET"
                     Version="0.3.0"
-                    ModuleName="./Contents/PyCivil.Civil3D.dll"
-                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2026."
+                    ModuleName="./Contents/R25/PyCivil.Civil3D.dll"
+                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2025-2026."
                     LoadOnAutoCADStartup="True"
                     LoadOnCommandInvocation="True">
       <Commands GroupName="PyCivil">
@@ -45,7 +43,42 @@
         <Command Local="PYCIVILUPDATE" Global="PYCIVILUPDATE" />
       </Commands>
     </ComponentEntry>
+  </Components>
 
+  <!-- Civil 3D 2027 (R26.0): net10.0-windows build. -->
+  <Components Description="Civil 3D 2027 (x64, R26.0)">
+    <RuntimeRequirements OS="Win64"
+                         Platform="AutoCAD*"
+                         SeriesMin="R26.0"
+                         SeriesMax="R26.0" />
+
+    <ComponentEntry AppName="PyCivil"
+                    AppType=".NET"
+                    Version="0.3.0"
+                    ModuleName="./Contents/R26/PyCivil.Civil3D.dll"
+                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2027."
+                    LoadOnAutoCADStartup="True"
+                    LoadOnCommandInvocation="True">
+      <Commands GroupName="PyCivil">
+        <Command Local="PYCIVILINFO" Global="PYCIVILINFO" />
+        <Command Local="PYCIVILRELOAD" Global="PYCIVILRELOAD" />
+        <Command Local="PYCIVILRUN" Global="PYCIVILRUN" />
+        <Command Local="PYCIVILRUNFILE" Global="PYCIVILRUNFILE" />
+        <Command Local="PYCIVILEXTENSIONS" Global="PYCIVILEXTENSIONS" />
+        <Command Local="PYCIVILDEPS" Global="PYCIVILDEPS" />
+        <Command Local="PYCIVILLOGS" Global="PYCIVILLOGS" />
+        <Command Local="PYCIVILLOGFOLDER" Global="PYCIVILLOGFOLDER" />
+        <Command Local="PYCIVILCONFIG" Global="PYCIVILCONFIG" />
+        <Command Local="PYCIVILOUTPUT" Global="PYCIVILOUTPUT" />
+        <Command Local="PYCIVILNAV" Global="PYCIVILNAV" />
+        <Command Local="PYCIVILHOOKS" Global="PYCIVILHOOKS" />
+        <Command Local="PYCIVILSHELL" Global="PYCIVILSHELL" />
+        <Command Local="PYCIVILSETTINGS" Global="PYCIVILSETTINGS" />
+        <Command Local="PYCIVILEXTMGR" Global="PYCIVILEXTMGR" />
+        <Command Local="PYCIVILSEARCH" Global="PYCIVILSEARCH" />
+        <Command Local="PYCIVILUPDATE" Global="PYCIVILUPDATE" />
+      </Commands>
+    </ComponentEntry>
   </Components>
 
 </ApplicationPackage>

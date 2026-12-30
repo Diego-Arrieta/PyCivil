@@ -1,6 +1,16 @@
 # PyCivil
 
-PyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2026**, built on **.NET 10** with an embedded **IronPython 3.4.3** engine and offline standard library (no external Python installation required).
+PyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2025–2027**, built with multi-targeting (**.NET 8 / .NET 10**) and an embedded **IronPython 3.4.3** engine + offline standard library (no external Python installation required).
+
+## Civil 3D Compatibility Matrix
+
+| Civil 3D Version | Series | Host Runtime | Bundle Entry | TargetFramework | Reference Packages |
+| --- | --- | --- | --- | --- | --- |
+| **Civil 3D 2025** | `R25.0` | `.NET 8.0` / `.NET 10.0` | `Contents/R25/PyCivil.Civil3D.dll` | `net8.0-windows` | `AutoCAD.NET 25.0.1`, `Civil3D.NET 13.7.1175` |
+| **Civil 3D 2026** | `R25.1` | `.NET 8.0` / `.NET 10.0` | `Contents/R25/PyCivil.Civil3D.dll` | `net8.0-windows` | `AutoCAD.NET 25.0.1`, `Civil3D.NET 13.7.1175` |
+| **Civil 3D 2027** | `R26.0` | `.NET 10.0` | `Contents/R26/PyCivil.Civil3D.dll` | `net10.0-windows` | `AutoCAD.NET 26.0.0`, `Civil3D.NET 13.9.628` |
+
+Shared assets (`Contents/lib/ironpython-stdlib.zip`, `Contents/pycivillib/`, and `Contents/extensions/`) are stored once and shared by both `R25` and `R26`.
 
 See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete architecture and phased roadmap.
 
@@ -9,7 +19,7 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete 
 - `src/PyCivil.Core/` — Pure `.NET 10` constants, paths, JSON configuration store (`PyCivilConfigStore`), rolling file logger (`PyCivilLogger` / `PyCivilLog`), `HookCatalog`, `GitExtensionService`, `ReleaseUpdateChecker`, and extension/`bundle.yaml` parser (`PyCivil.Core.Extensions` via `YamlDotNet 18.1.2`).
 - `src/PyCivil.Runtime/` — Embedded **IronPython 3.4.3** engine (`IronPythonEngine`), interactive REPL (`IronPythonReplSession`), engine cache (`ScriptEngineManager`), hierarchical `sys.path` builder (`ScriptPathBuilder`), builtin bridge, `pycivillib/`, and offline `lib/ironpython-stdlib.zip`.
 - `src/PyCivil.UI/` — Interactive HTML/Markdown output console (`OutputWindow`, `Markdig 1.8.0`, `Microsoft.Web.WebView2` with pure-WPF fallback), WPF forms framework, non-modal `PythonShellWindow`, `CommandPaletteDialog`, `SettingsDialog`, and `ExtensionsManagerDialog` (with Git clone/pull support).
-- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder (with unlocked light/dark PNG icons), `SessionManager` (live reload + `WSCURRENT` persistence), `HookRegistry` / `HookDispatcher`, `PythonShellHost`, `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
+- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2025–2027 plugin (`net8.0-windows;net10.0-windows`), `AssemblyBootstrap`, dynamic `Autodesk.Windows` ribbon builder (with unlocked light/dark PNG icons), `SessionManager` (live reload + `WSCURRENT` persistence), `HookRegistry` / `HookDispatcher`, `PythonShellHost`, `SelectionZoomBridge` (`PYCIVILNAV`), `PaletteHost` (`PaletteSet`), session envvars, and built-in commands.
 - `src/PyCivil.CLI/` — `pycivil` .NET 10 CLI tool (`env`, `doctor`, `attach`, `detach`, `extensions list|add|remove|enable|disable|install|update`, `update --check`, `run`, `mcp`).
 - `pycivillib/pycivil/` — Full Pythonic API (IronPython 3.4.3 compatible, no f-strings):
   - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.preflight` (7 checks), `pycivil.userconfig`, `pycivil.coreutils`

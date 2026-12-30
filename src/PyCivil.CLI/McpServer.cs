@@ -171,6 +171,7 @@ public sealed class McpServer
                     string? code = GetStringArg(args, "code");
                     string? dwgPath = GetStringArg(args, "dwg_path");
                     string? dllPath = GetStringArg(args, "dll_path");
+                    int? year = args?["year"]?.GetValue<int>();
 
                     if (string.IsNullOrWhiteSpace(scriptPath) && string.IsNullOrWhiteSpace(code))
                         return CreateToolError(id, "Provide either 'script_path' or inline 'code'.");
@@ -187,6 +188,11 @@ public sealed class McpServer
                     {
                         list.Add("--dwg");
                         list.Add(dwgPath);
+                    }
+                    if (year.HasValue)
+                    {
+                        list.Add("--year");
+                        list.Add(year.Value.ToString());
                     }
                     if (!string.IsNullOrWhiteSpace(dllPath))
                     {
@@ -242,7 +248,7 @@ public sealed class McpServer
         new JsonObject
         {
             ["name"] = "pycivil_env",
-            ["description"] = "Inspects the PyCivil, Autodesk Civil 3D 2026, .NET 10, bundle, and WebView2 environment.",
+            ["description"] = "Inspects the PyCivil, Autodesk Civil 3D 2025-2027, .NET, bundle, and WebView2 environment.",
             ["inputSchema"] = new JsonObject
             {
                 ["type"] = "object",
@@ -252,7 +258,7 @@ public sealed class McpServer
         new JsonObject
         {
             ["name"] = "pycivil_doctor",
-            ["description"] = "Runs PyCivil installation health checks (Civil 3D 2026, accoreconsole.exe, bundle manifest, IronPython stdlib, pycivillib, logs).",
+            ["description"] = "Runs PyCivil installation health checks (Civil 3D 2025-2027, accoreconsole.exe, bundle manifest, IronPython stdlib, pycivillib, logs).",
             ["inputSchema"] = new JsonObject
             {
                 ["type"] = "object",
@@ -301,7 +307,7 @@ public sealed class McpServer
         new JsonObject
         {
             ["name"] = "pycivil_run_script",
-            ["description"] = "Executes an IronPython 3.4.3 script headlessly in Autodesk Civil 3D 2026 via accoreconsole.exe. Avoid f-strings; use .format().",
+            ["description"] = "Executes an IronPython 3.4.3 script headlessly in Autodesk Civil 3D 2025-2027 via accoreconsole.exe. Avoid f-strings; use .format().",
             ["inputSchema"] = new JsonObject
             {
                 ["type"] = "object",
@@ -321,6 +327,11 @@ public sealed class McpServer
                     {
                         ["type"] = "string",
                         ["description"] = "Optional path to a .dwg file to open before running the script.",
+                    },
+                    ["year"] = new JsonObject
+                    {
+                        ["type"] = "integer",
+                        ["description"] = "Optional target Civil 3D release year (2025, 2026, or 2027).",
                     },
                     ["dll_path"] = new JsonObject
                     {

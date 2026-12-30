@@ -15,12 +15,12 @@ namespace PyCivil.CLI;
 /// </summary>
 public sealed class CliApp
 {
-    private const string DefaultAcadDir = @"C:\Program Files\Autodesk\AutoCAD 2026";
+    private const int DefaultFallbackYear = 2026;
     private readonly TextWriter _stdout;
     private readonly TextWriter _stderr;
     private readonly PyCivilPaths _paths;
     private readonly string _bundleDestination;
-    private readonly string _acadDir;
+    private readonly string? _explicitAcadDir;
     private readonly HttpMessageHandler? _httpHandler;
 
     public CliApp(
@@ -41,7 +41,7 @@ public sealed class CliApp
                 "ApplicationPlugins",
                 "PyCivil.bundle")
             : Path.GetFullPath(bundleDestination);
-        _acadDir = string.IsNullOrWhiteSpace(acadDir) ? DefaultAcadDir : acadDir;
+        _explicitAcadDir = string.IsNullOrWhiteSpace(acadDir) ? null : acadDir;
         _httpHandler = httpHandler;
     }
 
@@ -80,12 +80,12 @@ public sealed class CliApp
 
     private int PrintHelp()
     {
-        _stdout.WriteLine($"PyCivil CLI v{PyCivilConstants.GetVersion()} — Civil 3D 2026 automation & management");
+        _stdout.WriteLine($"PyCivil CLI v{PyCivilConstants.GetVersion()} — Civil 3D 2025-2027 automation & management");
         _stdout.WriteLine();
         _stdout.WriteLine("Usage:");
         _stdout.WriteLine("  pycivil --version                        Show version");
         _stdout.WriteLine("  pycivil env                              Show environment and detected paths");
-        _stdout.WriteLine("  pycivil doctor                           Validate Civil 3D 2026 & PyCivil installation");
+        _stdout.WriteLine("  pycivil doctor                           Validate Civil 3D 2025-2027 & PyCivil installation");
         _stdout.WriteLine("  pycivil attach [--source <bundleDir>]    Install PyCivil.bundle into ApplicationPlugins");
         _stdout.WriteLine("  pycivil detach                           Remove PyCivil.bundle from ApplicationPlugins");
         _stdout.WriteLine("  pycivil extensions list                  List discovered extensions");
@@ -96,7 +96,7 @@ public sealed class CliApp
         _stdout.WriteLine("  pycivil extensions install <git-url> [--name <folder>]");
         _stdout.WriteLine("  pycivil extensions update [<name>|--all] Pull Git-based extensions");
         _stdout.WriteLine("  pycivil update [--check]                 Check GitHub Releases for updates");
-        _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--dll <PyCivil.Civil3D.dll>]");
+        _stdout.WriteLine("  pycivil run <script.py> [--dwg <file>] [--year <2025|2026|2027>] [--dll <PyCivil.Civil3D.dll>]");
         _stdout.WriteLine("  pycivil mcp                              Start MCP stdio server (for agy)");
         return 0;
     }
@@ -109,8 +109,8 @@ public sealed class CliApp
 
     private int RunEnv()
     {
-        string acadExe = Path.Combine(_acadDir, "acad.exe");
-        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
+        IReadOnlyList<HostInstallation> hosts = ResolveHosts();
+        HostInstallation? primary = hosts.FirstOrDefault();
 
         _stdout.WriteLine($"PyCivil Version   : {PyCivilConstants.GetVersion()}");
         _stdout.WriteLine($"Target Host       : {PyCivilConstants.TargetHost}");
@@ -120,9 +120,21 @@ public sealed class CliApp
         _stdout.WriteLine($"Logs Dir          : {_paths.LogsDirectory}");
         _stdout.WriteLine($"User Extensions   : {_paths.UserExtensionsDirectory}");
         _stdout.WriteLine($"Bundle Installed  : {_bundleDestination} ({(Directory.Exists(_bundleDestination) ? "yes" : "no")})");
-        _stdout.WriteLine($"Civil 3D Dir      : {_acadDir} ({(Directory.Exists(_acadDir) ? "found" : "not found")})");
-        _stdout.WriteLine($"acad.exe          : {(File.Exists(acadExe) ? "found" : "missing")}");
-        _stdout.WriteLine($"accoreconsole.exe : {(File.Exists(accoreExe) ? "found" : "missing")}");
+        if (hosts.Count == 0)
+        {
+            _stdout.WriteLine("Civil 3D Installs : none found (expected 2025-2027)");
+        }
+        else
+        {
+            _stdout.WriteLine($"Civil 3D Installs : {hosts.Count} detected");
+            foreach (HostInstallation host in hosts)
+            {
+                _stdout.WriteLine(
+                    $"  - {host.Year} ({host.Series}, {host.BundleSubfolder}): {host.DirectoryPath} [acad={(File.Exists(host.AcadExePath) ? "ok" : "missing")}, accore={(File.Exists(host.AcCoreConsolePath) ? "ok" : "missing")}]");
+            }
+        }
+        if (primary is not null)
+            _stdout.WriteLine($"Default Host      : Civil 3D {primary.Year} ({primary.Series})");
         _stdout.WriteLine($"WebView2 Runtime  : {(IsWebView2Installed() ? "detected" : "not detected (WPF fallback active)")}");
         return 0;
     }
@@ -139,18 +151,26 @@ public sealed class CliApp
             _stdout.WriteLine($"[{tag}] {label}: {detail}");
         }
 
-        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
+        IReadOnlyList<HostInstallation> hosts = ResolveHosts();
+        HostInstallation? primary = hosts.FirstOrDefault(h => File.Exists(h.AcCoreConsolePath)) ?? hosts.FirstOrDefault();
+
         string manifestPath = Path.Combine(_bundleDestination, "PackageContents.xml");
         string contentsDir = Path.Combine(_bundleDestination, "Contents");
-        string mainDll = Path.Combine(contentsDir, "PyCivil.Civil3D.dll");
+        string r25Dll = Path.Combine(contentsDir, "R25", "PyCivil.Civil3D.dll");
+        string r26Dll = Path.Combine(contentsDir, "R26", "PyCivil.Civil3D.dll");
+        string legacyDll = Path.Combine(contentsDir, "PyCivil.Civil3D.dll");
+        bool hasAnyDll = File.Exists(r25Dll) || File.Exists(r26Dll) || File.Exists(legacyDll);
         string stdLibZip = Path.Combine(contentsDir, "lib", "ironpython-stdlib.zip");
         string pyCivilLib = Path.Combine(contentsDir, "pycivillib");
 
-        Check("Civil 3D 2026 directory", Directory.Exists(_acadDir), required: true, _acadDir);
-        Check("accoreconsole.exe", File.Exists(accoreExe), required: true, accoreExe);
+        Check("Civil 3D 2025-2027 installation", hosts.Count > 0, required: true,
+            hosts.Count > 0 ? string.Join(", ", hosts.Select(h => $"{h.Year} ({h.DirectoryPath})")) : "none found");
+        Check("accoreconsole.exe", primary is not null && File.Exists(primary.AcCoreConsolePath), required: true,
+            primary?.AcCoreConsolePath ?? "(missing)");
         Check("PyCivil.bundle directory", Directory.Exists(_bundleDestination), required: true, _bundleDestination);
         Check("PackageContents.xml", IsValidPackageXml(manifestPath), required: true, manifestPath);
-        Check("PyCivil.Civil3D.dll", File.Exists(mainDll), required: true, mainDll);
+        Check("PyCivil.Civil3D.dll (R25/R26)", hasAnyDll, required: true,
+            $"R25={(File.Exists(r25Dll) ? "ok" : "missing")}, R26={(File.Exists(r26Dll) ? "ok" : "missing")}{(File.Exists(legacyDll) ? ", legacy=ok" : "")}");
         Check("ironpython-stdlib.zip", File.Exists(stdLibZip), required: true, stdLibZip);
         Check("pycivillib directory", Directory.Exists(pyCivilLib), required: true, pyCivilLib);
         Check("pycivil_config.json", File.Exists(_paths.SettingsFilePath), required: false, _paths.SettingsFilePath);
@@ -379,7 +399,7 @@ public sealed class CliApp
         {
             using var stdout = new StringWriter();
             using var stderr = new StringWriter();
-            var runner = new CliApp(stdout, stderr, _paths, _bundleDestination, _acadDir, _httpHandler);
+            var runner = new CliApp(stdout, stderr, _paths, _bundleDestination, _explicitAcadDir, _httpHandler);
             int code = runner.Run(cliArgs);
             return (code, stdout.ToString(), stderr.ToString());
         });
@@ -387,11 +407,45 @@ public sealed class CliApp
         return server.RunLoop();
     }
 
+    private IReadOnlyList<HostInstallation> ResolveHosts()
+    {
+        if (_explicitAcadDir is not null)
+        {
+            if (!Directory.Exists(_explicitAcadDir))
+                return [];
+
+            int year = InferYearFromPath(_explicitAcadDir);
+            return
+            [
+                new HostInstallation(
+                    Year: year,
+                    Series: HostVersionInfo.ResolveSeriesFromYear(year),
+                    DirectoryPath: _explicitAcadDir,
+                    AcadExePath: Path.Combine(_explicitAcadDir, "acad.exe"),
+                    AcCoreConsolePath: Path.Combine(_explicitAcadDir, "accoreconsole.exe"),
+                    BundleSubfolder: HostVersionInfo.ResolveBundleSubfolder(year)),
+            ];
+        }
+
+        return HostVersionInfo.DiscoverInstallations();
+    }
+
+    private static int InferYearFromPath(string path)
+    {
+        for (int year = HostVersionInfo.MaxSupportedHostYear; year >= HostVersionInfo.MinSupportedHostYear; year--)
+        {
+            if (path.Contains(year.ToString(), StringComparison.Ordinal))
+                return year;
+        }
+
+        return DefaultFallbackYear;
+    }
+
     private int RunScript(string[] args)
     {
         if (args.Length == 0)
         {
-            _stderr.WriteLine("Missing script path. Usage: pycivil run <script.py> [--dwg <file.dwg>] [--dll <PyCivil.Civil3D.dll>]");
+            _stderr.WriteLine("Missing script path. Usage: pycivil run <script.py> [--dwg <file.dwg>] [--year <2025|2026|2027>] [--dll <PyCivil.Civil3D.dll>]");
             return 2;
         }
 
@@ -413,8 +467,31 @@ public sealed class CliApp
             }
         }
 
+        IReadOnlyList<HostInstallation> hosts = ResolveHosts();
+        HostInstallation? selectedHost = null;
+        string? yearArg = GetOptionValue(args, "--year");
+        if (!string.IsNullOrWhiteSpace(yearArg) && int.TryParse(yearArg, out int requestedYear))
+        {
+            selectedHost = hosts.FirstOrDefault(h => h.Year == requestedYear);
+            if (selectedHost is null)
+            {
+                _stderr.WriteLine($"Civil 3D {requestedYear} installation not found.");
+                return 1;
+            }
+        }
+        else
+        {
+            selectedHost = hosts.FirstOrDefault(h => File.Exists(h.AcCoreConsolePath)) ?? hosts.FirstOrDefault();
+        }
+
+        if (selectedHost is null || !File.Exists(selectedHost.AcCoreConsolePath))
+        {
+            _stderr.WriteLine("No AutoCAD/Civil 3D 2025-2027 accoreconsole.exe installation found.");
+            return 1;
+        }
+
         string? dllPath = GetOptionValue(args, "--dll")
-            ?? Path.Combine(_bundleDestination, "Contents", "PyCivil.Civil3D.dll");
+            ?? HostVersionInfo.ResolveBundleDllPath(_bundleDestination, selectedHost.Year);
         dllPath = Path.GetFullPath(dllPath);
         if (!File.Exists(dllPath))
         {
@@ -422,12 +499,7 @@ public sealed class CliApp
             return 1;
         }
 
-        string accoreExe = Path.Combine(_acadDir, "accoreconsole.exe");
-        if (!File.Exists(accoreExe))
-        {
-            _stderr.WriteLine($"accoreconsole.exe not found at '{accoreExe}'.");
-            return 1;
-        }
+        string accoreExe = selectedHost.AcCoreConsolePath;
 
         string tempScr = Path.Combine(Path.GetTempPath(), $"pycivil-run-{Guid.NewGuid():N}.scr");
         try
