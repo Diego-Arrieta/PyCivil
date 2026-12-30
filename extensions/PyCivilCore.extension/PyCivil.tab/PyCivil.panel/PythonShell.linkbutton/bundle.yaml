@@ -1,0 +1,8 @@
+title:
+  en_us: "Python\nShell"
+  es_es: "Python\nShell"
+tooltip:
+  en_us: Opens the interactive IronPython 3.4.3 REPL shell.
+  es_es: Abre la consola interactiva REPL de IronPython 3.4.3.
+command: PYCIVILSHELL
+context: zero-doc

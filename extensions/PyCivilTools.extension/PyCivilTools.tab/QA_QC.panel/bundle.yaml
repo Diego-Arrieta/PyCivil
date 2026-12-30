@@ -1,0 +1,6 @@
+title:
+  en_us: QA/QC
+  es_es: QA/QC
+layout:
+  - CivilReport
+  - PreflightQA

@@ -22,9 +22,37 @@ public sealed class PyCivilCoreExtensionTests
         Assert.True(panel.HasSlideout);
         Assert.Contains(panel.Children, c => c.Name == "Reload" && c.IsZeroDoc);
         Assert.Contains(panel.Children, c => c.Name == "RunScript");
-        Assert.Contains(panel.Children, c => c.Name == "tools" && c.Kind == BundleKind.Stack && c.Children.Count == 3);
+        Assert.Contains(panel.Children, c => c.Name == "PythonShell" && c.CommandName == "PYCIVILSHELL" && c.IsZeroDoc);
+        Assert.Contains(panel.Children, c => c.Name == "Extensions" && c.CommandName == "PYCIVILEXTMGR" && c.IsZeroDoc);
+        Assert.Contains(panel.Children, c => c.Name == "Settings" && c.CommandName == "PYCIVILSETTINGS" && c.IsZeroDoc);
+        Assert.Contains(panel.Children, c => c.Name == "tools" && c.Kind == BundleKind.Stack && c.Children.Count == 3 &&
+            c.Children.Any(child => child.Name == "Inspector"));
         Assert.Contains(panel.Children, c => c.Name == "About" && c.Kind == BundleKind.PushButton);
+        Assert.Contains(panel.Children, c => c.Name == "Hooks" && c.CommandName == "PYCIVILHOOKS");
         Assert.Contains(panel.Children, c => c.Name == "Docs" && c.Kind == BundleKind.UrlButton);
+    }
+
+    [Fact]
+    public void RepositoryToolsExtension_ParsesWithZeroDiagnostics()
+    {
+        string repoRoot = FindRepoRoot();
+        string extDir = Path.Combine(repoRoot, "extensions", "PyCivilTools.extension");
+        Assert.True(Directory.Exists(extDir), $"Tools extension not found at '{extDir}'.");
+
+        ParsedExtension ext = ExtensionParser.ParseExtension(
+            extDir,
+            new ExtensionParseOptions { Locale = "es_es", HostVersionYear = PyCivilConstants.TargetHostYear });
+
+        Assert.True(ext.IsEnabled);
+        Assert.Empty(ext.Diagnostics);
+        ParsedComponent tab = ext.Tabs.Single();
+        Assert.Equal(2, tab.Children.Count);
+
+        ParsedComponent qaPanel = tab.Children.Single(p => p.Name == "QA_QC");
+        Assert.Equal(2, qaPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
+
+        ParsedComponent dataPanel = tab.Children.Single(p => p.Name == "Datos");
+        Assert.Equal(3, dataPanel.Children.Count(c => c.Kind == BundleKind.PushButton));
     }
 
     [Fact]

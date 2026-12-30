@@ -1,0 +1,8 @@
+title:
+  en_us: Extensions
+  es_es: Extensiones
+tooltip:
+  en_us: Enable/disable extensions and manage search directories.
+  es_es: Activa/desactiva extensiones y gestiona carpetas de búsqueda.
+command: PYCIVILEXTMGR
+context: zero-doc

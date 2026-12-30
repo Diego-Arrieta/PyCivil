@@ -1,0 +1,6 @@
+title:
+  en_us: "Civil 3D\nReport"
+  es_es: "Reporte\nCivil 3D"
+tooltip:
+  en_us: Generates an interactive HTML summary of Civil 3D objects with zoom links.
+  es_es: Genera un reporte HTML interactivo de objetos Civil 3D con enlaces de zoom.

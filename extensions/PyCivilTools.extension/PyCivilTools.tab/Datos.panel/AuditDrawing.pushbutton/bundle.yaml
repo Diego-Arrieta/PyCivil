@@ -1,0 +1,6 @@
+title:
+  en_us: "Audit\nDrawing"
+  es_es: "Auditar\nDibujo"
+tooltip:
+  en_us: Audits layers, unreferenced blocks, and entity distribution in ModelSpace.
+  es_es: Audita capas, bloques sin uso y distribución de entidades en ModelSpace.

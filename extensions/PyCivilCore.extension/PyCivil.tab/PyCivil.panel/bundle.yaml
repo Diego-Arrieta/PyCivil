@@ -4,8 +4,12 @@ title:
 layout:
   - Reload
   - RunScript
+  - PythonShell
+  - Extensions
+  - Settings
   - tools
   - "---"
   - About
   - ">>>>>"
+  - Hooks
   - Docs

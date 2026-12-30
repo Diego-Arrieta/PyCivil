@@ -1,0 +1,6 @@
+title:
+  en_us: "Export\nCOGO CSV"
+  es_es: "Exportar\nCOGO CSV"
+tooltip:
+  en_us: Exports all Civil 3D COGO points to a CSV file.
+  es_es: Exporta todos los puntos COGO de Civil 3D a un archivo CSV.

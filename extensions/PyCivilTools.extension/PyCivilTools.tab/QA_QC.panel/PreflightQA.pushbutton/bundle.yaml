@@ -1,0 +1,6 @@
+title:
+  en_us: "Preflight\nQA/QC"
+  es_es: "Preflight\nQA/QC"
+tooltip:
+  en_us: Runs default PyCivil QA/QC preflight checks on the active drawing.
+  es_es: Ejecuta las validaciones QA/QC predeterminadas sobre el dibujo activo.

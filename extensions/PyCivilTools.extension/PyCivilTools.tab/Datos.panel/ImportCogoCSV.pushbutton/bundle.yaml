@@ -1,0 +1,6 @@
+title:
+  en_us: "Import\nCOGO CSV"
+  es_es: "Importar\nCOGO CSV"
+tooltip:
+  en_us: Imports COGO points from a CSV file (Easting, Northing, Elevation, Description).
+  es_es: Importa puntos COGO desde un archivo CSV (Este, Norte, Cota, Descripción).

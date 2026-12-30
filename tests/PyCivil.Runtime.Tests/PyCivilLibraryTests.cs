@@ -165,6 +165,71 @@ public sealed class PyCivilLibraryTests : IDisposable
         Assert.Equal("unsaved changes", eventArgs.CancelReason);
     }
 
+    [Fact]
+    public void PreflightRunner_ComputesScore_And_RendersHtml()
+    {
+        var outputHost = new FakeOutputHost();
+
+        const string code = """
+            from pycivil import preflight, output
+
+            class PassCheck(preflight.PreflightCheck):
+                name = "PassCheck"
+                def run(self, doc=None, db=None, civil_doc=None):
+                    self.add_pass("ok")
+
+            class WarnCheck(preflight.PreflightCheck):
+                name = "WarnCheck"
+                def run(self, doc=None, db=None, civil_doc=None):
+                    self.add_warn("heads up")
+
+            class FailCheck(preflight.PreflightCheck):
+                name = "FailCheck"
+                def run(self, doc=None, db=None, civil_doc=None):
+                    self.add_fail("broken")
+
+            runner = preflight.PreflightRunner([PassCheck(), WarnCheck(), FailCheck()])
+            report = runner.run()
+            assert report.passed == 1
+            assert report.warnings == 1
+            assert report.failures == 1
+            assert abs(report.score - 50.0) < 0.01
+
+            data = report.to_dict()
+            assert len(data["findings"]) == 3
+            report.render_html(out=output.get_output())
+            print("PREFLIGHT_OK")
+            """;
+
+        ScriptExecutionResult result = _engine.ExecuteCode(
+            code,
+            new ScriptExecutionContext
+            {
+                ScriptPath = "<lib-preflight>",
+                CommandName = "LibPreflight",
+                BuiltinVariables = new Dictionary<string, object?>
+                {
+                    ["__output__"] = outputHost,
+                },
+            });
+
+        Assert.True(result.Success, result.FormattedError);
+        Assert.Contains("PREFLIGHT_OK", result.StandardOutput);
+        Assert.True(outputHost.Shown);
+        Assert.Contains("Resultados QA/QC", outputHost.Captured);
+    }
+
+    public sealed class FakeOutputHost
+    {
+        public string Title { get; set; } = string.Empty;
+        public bool Shown { get; private set; }
+        public string Captured { get; private set; } = string.Empty;
+
+        public void PrintMarkdown(string text) => Captured += text + "\n";
+        public void PrintTable(object rows, object? columns, string? title) => Captured += (title ?? "") + "\n";
+        public void Show() => Shown = true;
+    }
+
     public sealed class FakeCancelableEventArgs
     {
         public string? Target { get; set; }

@@ -1,0 +1,8 @@
+title:
+  en_us: Hooks
+  es_es: Hooks
+tooltip:
+  en_us: Lists registered event hooks and execution statistics.
+  es_es: Lista los hooks de eventos registrados y sus estadísticas.
+command: PYCIVILHOOKS
+context: zero-doc
