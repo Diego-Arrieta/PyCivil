@@ -17,60 +17,75 @@ namespace PyCivil.Civil3D;
 /// </summary>
 public sealed class PyCivilApp : IExtensionApplication
 {
-    internal static PyCivilPaths Paths { get; private set; } = new();
-    internal static PyCivilConfigStore ConfigStore { get; private set; } = new();
-    internal static PyCivilConfig Config { get; private set; } = PyCivilConfig.CreateDefault();
-    internal static IronPythonEngine ScriptEngine { get; private set; } = new();
-    internal static SessionManager Session { get; private set; } = new();
+    private static PyCivilPaths? s_paths;
+    private static PyCivilConfigStore? s_configStore;
+    private static PyCivilConfig? s_config;
+    private static IronPythonEngine? s_scriptEngine;
+    private static SessionManager? s_session;
+
+    internal static PyCivilPaths Paths => s_paths ??= new PyCivilPaths();
+    internal static PyCivilConfigStore ConfigStore => s_configStore ??= new PyCivilConfigStore(Paths);
+    internal static PyCivilConfig Config => s_config ??= PyCivilConfig.CreateDefault();
+    internal static IronPythonEngine ScriptEngine => s_scriptEngine ??= new IronPythonEngine();
+    internal static SessionManager Session => s_session ??= new SessionManager();
 
     public void Initialize()
     {
-        AssemblyBootstrap.Install();
-
-        Paths = new PyCivilPaths();
-        ConfigStore = new PyCivilConfigStore(Paths);
-
-        var configWarnings = new List<string>();
-        Config = ConfigStore.LoadOrCreate(msg => configWarnings.Add(msg));
-
-        PyCivilLog.Initialize(
-            Paths.LogsDirectory,
-            Config.LogLevel,
-            Config.MaxLogRetentionDays,
-            contextProvider: TryGetActiveDocumentName,
-            editorNotifier: WriteToEditor);
-
-        ScriptEngine.Dispose();
-        ScriptEngine = new IronPythonEngine(new IronPythonEngineOptions
+        try
         {
-            DefaultPersistentEngine = Config.PersistentEngine,
-        });
+            AssemblyBootstrap.Install();
 
-        string version = PyCivilConstants.GetVersion();
-        PyCivilLog.Info(
-            "Startup",
-            $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10 / {ScriptEngine.EngineName}). Config='{ConfigStore.SettingsFilePath}'",
-            notifyEditor: true);
+            s_paths = new PyCivilPaths();
+            s_configStore = new PyCivilConfigStore(s_paths);
 
-        foreach (string warning in configWarnings)
-            PyCivilLog.Warn("Config", warning, notifyEditor: true);
+            var configWarnings = new List<string>();
+            s_config = s_configStore.LoadOrCreate(msg => configWarnings.Add(msg));
 
-        Session = new SessionManager();
-        Session.Initialize();
+            PyCivilLog.Initialize(
+                s_paths.LogsDirectory,
+                s_config.LogLevel,
+                s_config.MaxLogRetentionDays,
+                contextProvider: TryGetActiveDocumentName,
+                editorNotifier: WriteToEditor);
+
+            s_scriptEngine?.Dispose();
+            s_scriptEngine = new IronPythonEngine(new IronPythonEngineOptions
+            {
+                DefaultPersistentEngine = s_config.PersistentEngine,
+            });
+
+            string version = PyCivilConstants.GetVersion();
+            PyCivilLog.Info(
+                "Startup",
+                $"Initialized v{version} ({PyCivilConstants.TargetHost} / .NET 10 / {s_scriptEngine.EngineName}). Config='{s_configStore.SettingsFilePath}'",
+                notifyEditor: true);
+
+            foreach (string warning in configWarnings)
+                PyCivilLog.Warn("Config", warning, notifyEditor: true);
+
+            s_session = new SessionManager();
+            s_session.Initialize();
+        }
+        catch (System.Exception ex)
+        {
+            WriteStartupFailure(ex);
+            WriteToEditor($"[FATAL] PyCivil failed to initialize: {ex.GetType().Name}: {ex.Message}");
+            throw;
+        }
     }
 
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
-        Session.Terminate();
-        ScriptEngine.Dispose();
+        s_session?.Terminate();
+        s_scriptEngine?.Dispose();
         AssemblyBootstrap.Uninstall();
         PyCivilLog.Shutdown();
     }
 
     internal static void RefreshConfig()
     {
-        Config = ConfigStore.LoadOrCreate(msg => PyCivilLog.Warn("Config", msg, notifyEditor: true));
+        s_config = ConfigStore.LoadOrCreate(msg => PyCivilLog.Warn("Config", msg, notifyEditor: true));
     }
 
     internal static void WriteToEditor(string message)
@@ -94,6 +109,24 @@ public sealed class PyCivilApp : IExtensionApplication
         catch
         {
             return null;
+        }
+    }
+
+    private static void WriteStartupFailure(System.Exception ex)
+    {
+        try
+        {
+            string logDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "PyCivil",
+                "logs");
+            Directory.CreateDirectory(logDir);
+            string entry = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {ex}{Environment.NewLine}{Environment.NewLine}";
+            File.AppendAllText(Path.Combine(logDir, "startup-error.log"), entry);
+        }
+        catch
+        {
+            // Best-effort emergency startup log.
         }
     }
 }

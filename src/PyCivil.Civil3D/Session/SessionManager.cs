@@ -23,6 +23,7 @@ internal sealed class SessionManager
 
     private bool _eventsHooked;
     private bool _awaitingRibbon;
+    private bool _awaitingIdle;
 
     public PendingCommandQueue CommandQueue { get; } = new();
     public RibbonBuilder RibbonBuilder { get; } = new();
@@ -72,7 +73,10 @@ internal sealed class SessionManager
             CommandQueue);
 
         if (!ribbonInstalled)
+        {
             EnsureItemInitializedHooked();
+            EnsureIdleRibbonRetryHooked();
+        }
 
         // Execute startup.py and .smartbutton __selfinit__ hooks for enabled extensions.
         foreach (ParsedExtension extension in discovery.Extensions.Where(e => e.IsEnabled))
@@ -253,6 +257,53 @@ internal sealed class SessionManager
         }
     }
 
+    private void EnsureIdleRibbonRetryHooked()
+    {
+        if (_awaitingIdle)
+            return;
+
+        try
+        {
+            AcadApp.Idle += OnIdleTryInstallRibbon;
+            _awaitingIdle = true;
+        }
+        catch
+        {
+            // Headless hosts may not raise Idle events.
+        }
+    }
+
+    private void UnhookRibbonRetryHooks()
+    {
+        if (_awaitingRibbon)
+        {
+            try
+            {
+                ComponentManager.ItemInitialized -= OnRibbonItemInitialized;
+            }
+            catch
+            {
+                // Ignore shutdown errors.
+            }
+
+            _awaitingRibbon = false;
+        }
+
+        if (_awaitingIdle)
+        {
+            try
+            {
+                AcadApp.Idle -= OnIdleTryInstallRibbon;
+            }
+            catch
+            {
+                // Ignore shutdown errors.
+            }
+
+            _awaitingIdle = false;
+        }
+    }
+
     private void UnhookHostEvents()
     {
         if (!_eventsHooked)
@@ -268,19 +319,7 @@ internal sealed class SessionManager
             // Ignore shutdown errors.
         }
 
-        if (_awaitingRibbon)
-        {
-            try
-            {
-                ComponentManager.ItemInitialized -= OnRibbonItemInitialized;
-            }
-            catch
-            {
-                // Ignore shutdown errors.
-            }
-
-            _awaitingRibbon = false;
-        }
+        UnhookRibbonRetryHooks();
     }
 
     private void OnRibbonItemInitialized(object? sender, RibbonItemEventArgs e)
@@ -290,8 +329,23 @@ internal sealed class SessionManager
             if (ComponentManager.Ribbon is null)
                 return;
 
-            ComponentManager.ItemInitialized -= OnRibbonItemInitialized;
-            _awaitingRibbon = false;
+            UnhookRibbonRetryHooks();
+            RibbonBuilder.EnsureTabsInstalled();
+        }
+        catch
+        {
+            // Keep host startup resilient.
+        }
+    }
+
+    private void OnIdleTryInstallRibbon(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (ComponentManager.Ribbon is null)
+                return;
+
+            UnhookRibbonRetryHooks();
             RibbonBuilder.EnsureTabsInstalled();
         }
         catch

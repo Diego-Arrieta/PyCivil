@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ApplicationPackage SchemaVersion="1.0"
+                    AutodeskProduct="AutoCAD"
+                    ProductType="Application"
                     AppVersion="0.1.0"
+                    ProductCode="{B8F1C4A2-7D39-4E60-9A15-3C6E8F2D1B90}"
                     Name="PyCivil"
                     Author="Diego-Arrieta"
                     Description="pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2026."
@@ -14,13 +17,26 @@
                          SeriesMin="R25.1"
                          SeriesMax="R25.1" />
 
+    <!-- LoadOnAutoCADStartup is the documented Autodesk Autoloader attribute for .NET bundles. -->
     <ComponentEntry AppName="PyCivil"
-                    AppType="NET"
-                    ModuleName="Contents\PyCivil.Civil3D.dll"
-                    AppDescription="PyCivil runtime host and commands for Civil 3D 2026."
-                    LoadOnCommandInvocation="False"
-                    LoadOnAssembly="False"
-                    LoadOnStart="True" />
+                    AppType=".NET"
+                    Version="0.1.0"
+                    ModuleName="./Contents/PyCivil.Civil3D.dll"
+                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2026."
+                    LoadOnAutoCADStartup="True"
+                    LoadOnCommandInvocation="True">
+      <Commands GroupName="PyCivil">
+        <Command Local="PYCIVILINFO" Global="PYCIVILINFO" />
+        <Command Local="PYCIVILRELOAD" Global="PYCIVILRELOAD" />
+        <Command Local="PYCIVILRUN" Global="PYCIVILRUN" />
+        <Command Local="PYCIVILRUNFILE" Global="PYCIVILRUNFILE" />
+        <Command Local="PYCIVILEXTENSIONS" Global="PYCIVILEXTENSIONS" />
+        <Command Local="PYCIVILDEPS" Global="PYCIVILDEPS" />
+        <Command Local="PYCIVILLOGS" Global="PYCIVILLOGS" />
+        <Command Local="PYCIVILLOGFOLDER" Global="PYCIVILLOGFOLDER" />
+        <Command Local="PYCIVILCONFIG" Global="PYCIVILCONFIG" />
+      </Commands>
+    </ComponentEntry>
 
   </Components>
 
