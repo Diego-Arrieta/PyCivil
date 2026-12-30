@@ -1,0 +1,6 @@
+title:
+  es_es: Reporte HTML Interactivo
+  en_us: Interactive HTML Report
+tooltip:
+  es_es: Genera un reporte con tablas, grafico SVG y enlaces clicables pycivil:// para seleccionar y hacer zoom.
+  en_us: Generates an HTML report with tables, SVG chart, and clickable pycivil:// links to select and zoom.

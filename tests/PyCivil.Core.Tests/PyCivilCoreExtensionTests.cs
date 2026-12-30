@@ -45,7 +45,7 @@ public sealed class PyCivilCoreExtensionTests
 
         ParsedComponent panel = ext.Tabs.Single().Children.Single();
         Assert.Contains(panel.Children, c => c.Name == "ResumenDibujo" && c.HasConfigScript);
-        Assert.Contains(panel.Children, c => c.Name == "Reportes" && c.Kind == BundleKind.Pulldown && c.Children.Count == 3);
+        Assert.Contains(panel.Children, c => c.Name == "Reportes" && c.Kind == BundleKind.Pulldown && c.Children.Count == 5);
         Assert.Contains(panel.Children, c => c.Name == "Utilidades" && c.Kind == BundleKind.Stack && c.Children.Count == 2);
     }
 

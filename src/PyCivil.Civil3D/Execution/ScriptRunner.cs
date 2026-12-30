@@ -2,10 +2,12 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.Civil.ApplicationServices;
+using PyCivil.Civil3D.Ribbon;
 using PyCivil.Core;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Core.Extensions;
 using PyCivil.Runtime;
+using PyCivil.UI.Output;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace PyCivil.Civil3D.Execution;
@@ -30,6 +32,8 @@ internal static class ScriptRunner
     {
         EngineDirective? engineDirective = request.Component.Engine;
         bool persistent = engineDirective?.Persistent ?? PyCivilApp.Config.PersistentEngine;
+        IOutputHost outputHost = CreateOutputHost(request.Component.DisplayName.Replace("\n", " "));
+        Dictionary<string, object?> vars = BuildHostVariables(activeDoc, request.Component, outputHost, request.RunSelfInit);
 
         var context = new ScriptExecutionContext
         {
@@ -45,7 +49,8 @@ internal static class ScriptRunner
             FullFrame = engineDirective?.FullFrame ?? false,
             PersistentEngine = persistent,
             ReferencedAssemblies = CollectHostAssemblies(),
-            Variables = BuildHostVariables(activeDoc, request.Component, request.RunSelfInit),
+            Variables = vars,
+            BuiltinVariables = BuildBuiltinVariables(vars),
         };
 
         return ExecuteAndReport(context, activeDoc);
@@ -59,16 +64,21 @@ internal static class ScriptRunner
         IReadOnlyList<string>? extraSearchPaths = null)
     {
         string fullPath = Path.GetFullPath(scriptPath);
+        string displayName = commandName ?? Path.GetFileNameWithoutExtension(fullPath);
+        IOutputHost outputHost = CreateOutputHost(displayName);
+        Dictionary<string, object?> vars = BuildHostVariables(activeDoc, component: null, outputHost, isSelfInit: false);
+
         var context = new ScriptExecutionContext
         {
             ScriptPath = fullPath,
-            CommandName = commandName ?? Path.GetFileNameWithoutExtension(fullPath),
+            CommandName = displayName,
             ExtensionRoot = extensionRoot,
             SearchPaths = extraSearchPaths ?? [],
             IsDebugMode = PyCivilApp.Config.DebugMode,
             PersistentEngine = PyCivilApp.Config.PersistentEngine,
             ReferencedAssemblies = CollectHostAssemblies(),
-            Variables = BuildHostVariables(activeDoc, component: null, isSelfInit: false),
+            Variables = vars,
+            BuiltinVariables = BuildBuiltinVariables(vars),
         };
 
         return ExecuteAndReport(context, activeDoc);
@@ -82,6 +92,9 @@ internal static class ScriptRunner
         try
         {
             Document? activeDoc = TryGetActiveDocument();
+            IOutputHost outputHost = new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme());
+            Dictionary<string, object?> vars = BuildHostVariables(activeDoc, component: null, outputHost, isSelfInit: false);
+
             var context = new ScriptExecutionContext
             {
                 ScriptPath = extension.StartupScriptPath,
@@ -93,7 +106,8 @@ internal static class ScriptRunner
                 IsDebugMode = PyCivilApp.Config.DebugMode,
                 PersistentEngine = PyCivilApp.Config.PersistentEngine,
                 ReferencedAssemblies = CollectHostAssemblies(),
-                Variables = BuildHostVariables(activeDoc, component: null, isSelfInit: false),
+                Variables = vars,
+                BuiltinVariables = BuildBuiltinVariables(vars),
             };
 
             PyCivilLog.Info("Startup", $"Running startup script '{extension.StartupScriptPath}'");
@@ -133,6 +147,9 @@ internal static class ScriptRunner
                 return;
 
             Document? activeDoc = TryGetActiveDocument();
+            IOutputHost outputHost = new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme());
+            Dictionary<string, object?> vars = BuildHostVariables(activeDoc, component, outputHost, isSelfInit: true);
+
             string wrapperCode = string.Concat(
                 source,
                 "\n\nif '__selfinit__' in globals() and callable(__selfinit__):\n",
@@ -149,7 +166,8 @@ internal static class ScriptRunner
                 IsDebugMode = PyCivilApp.Config.DebugMode,
                 PersistentEngine = PyCivilApp.Config.PersistentEngine,
                 ReferencedAssemblies = CollectHostAssemblies(),
-                Variables = BuildHostVariables(activeDoc, component, isSelfInit: true),
+                Variables = vars,
+                BuiltinVariables = BuildBuiltinVariables(vars),
             };
 
             ScriptExecutionResult result = PyCivilApp.ScriptEngine.ExecuteCode(wrapperCode, context);
@@ -165,6 +183,17 @@ internal static class ScriptRunner
         {
             PyCivilLog.Warn("SmartButton", $"Could not run __selfinit__ for '{component.UniqueId}'.", ex);
         }
+    }
+
+    private static IOutputHost CreateOutputHost(string title)
+    {
+        if (PyCivilApp.IsGuiSession)
+            return PyCivilApp.OutputWindows.CreateHost($"PyCivil — {title}", clearOnFirstWrite: true);
+
+        return new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme())
+        {
+            Title = $"PyCivil — {title}",
+        };
     }
 
     private static ScriptExecutionResult ExecuteAndReport(ScriptExecutionContext context, Document? activeDoc)
@@ -218,6 +247,7 @@ internal static class ScriptRunner
     private static Dictionary<string, object?> BuildHostVariables(
         Document? activeDoc,
         ParsedComponent? component,
+        IOutputHost outputHost,
         bool isSelfInit) =>
         new()
         {
@@ -227,7 +257,20 @@ internal static class ScriptRunner
             ["__civil__"] = TryGetCivilDocument(),
             ["__pycivil_version__"] = PyCivilConstants.GetVersion(),
             ["__bundle__"] = component,
+            ["__output__"] = outputHost,
             ["__selfinit_phase__"] = isSelfInit,
+        };
+
+    private static Dictionary<string, object?> BuildBuiltinVariables(
+        IReadOnlyDictionary<string, object?> hostVars) =>
+        new()
+        {
+            ["__acad_doc__"] = hostVars["__acad_doc__"],
+            ["__db__"] = hostVars["__db__"],
+            ["__ed__"] = hostVars["__ed__"],
+            ["__civil__"] = hostVars["__civil__"],
+            ["__pycivil_version__"] = hostVars["__pycivil_version__"],
+            ["__output__"] = hostVars["__output__"],
         };
 
     private static IReadOnlyList<Assembly> CollectHostAssemblies() =>

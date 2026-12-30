@@ -262,6 +262,28 @@ public sealed class PyCivilCommands
         }
     }
 
+    [CommandMethod("PYCIVILNAV")]
+    public void NavigateLinkedEntities()
+    {
+        Document? doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null)
+            return;
+
+        SelectionZoomBridge.ExecutePendingNavigation(doc);
+    }
+
+    [CommandMethod("PYCIVILOUTPUT", CommandFlags.Session)]
+    public void ShowOutputConsole()
+    {
+        if (!PyCivilApp.IsGuiSession)
+        {
+            PyCivilApp.WriteToEditor("Output console window is only available in Civil 3D GUI mode.");
+            return;
+        }
+
+        PyCivilApp.OutputWindows.ShowWindow("PyCivil Output");
+    }
+
     [CommandMethod("PYCIVILRELOAD", CommandFlags.Session)]
     public void ReloadExtensions()
     {

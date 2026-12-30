@@ -1,10 +1,14 @@
 using Autodesk.AutoCAD.Runtime;
+using Autodesk.Windows;
 using PyCivil.Civil3D.Bootstrap;
+using PyCivil.Civil3D.Execution;
+using PyCivil.Civil3D.Ribbon;
 using PyCivil.Civil3D.Session;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Runtime.IronPython;
+using PyCivil.UI.Output;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 [assembly: ExtensionApplication(typeof(PyCivil.Civil3D.PyCivilApp))]
@@ -22,12 +26,34 @@ public sealed class PyCivilApp : IExtensionApplication
     private static PyCivilConfig? s_config;
     private static IronPythonEngine? s_scriptEngine;
     private static SessionManager? s_session;
+    private static OutputWindowManager? s_outputWindows;
 
     internal static PyCivilPaths Paths => s_paths ??= new PyCivilPaths();
     internal static PyCivilConfigStore ConfigStore => s_configStore ??= new PyCivilConfigStore(Paths);
     internal static PyCivilConfig Config => s_config ??= PyCivilConfig.CreateDefault();
     internal static IronPythonEngine ScriptEngine => s_scriptEngine ??= new IronPythonEngine();
     internal static SessionManager Session => s_session ??= new SessionManager();
+
+    internal static OutputWindowManager OutputWindows => s_outputWindows ??= new OutputWindowManager(
+        Paths.CacheDirectory,
+        linkHandler: SelectionZoomBridge.HandleLinkClick,
+        ownerHandleProvider: TryGetMainWindowHandle,
+        darkThemeProvider: RibbonIconLoader.IsDarkTheme);
+
+    internal static bool IsGuiSession
+    {
+        get
+        {
+            try
+            {
+                return ComponentManager.Ribbon is not null || TryGetMainWindowHandle() != IntPtr.Zero;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
 
     public void Initialize()
     {
@@ -54,6 +80,12 @@ public sealed class PyCivilApp : IExtensionApplication
                 DefaultPersistentEngine = s_config.PersistentEngine,
             });
 
+            s_outputWindows = new OutputWindowManager(
+                s_paths.CacheDirectory,
+                linkHandler: SelectionZoomBridge.HandleLinkClick,
+                ownerHandleProvider: TryGetMainWindowHandle,
+                darkThemeProvider: RibbonIconLoader.IsDarkTheme);
+
             string version = PyCivilConstants.GetVersion();
             PyCivilLog.Info(
                 "Startup",
@@ -77,6 +109,7 @@ public sealed class PyCivilApp : IExtensionApplication
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        s_outputWindows?.CloseAll();
         s_session?.Terminate();
         s_scriptEngine?.Dispose();
         AssemblyBootstrap.Uninstall();
@@ -97,6 +130,18 @@ public sealed class PyCivilApp : IExtensionApplication
         catch
         {
             // MdiActiveDocument can be null or unavailable during early host startup/shutdown.
+        }
+    }
+
+    private static IntPtr TryGetMainWindowHandle()
+    {
+        try
+        {
+            return System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle;
+        }
+        catch
+        {
+            return IntPtr.Zero;
         }
     }
 

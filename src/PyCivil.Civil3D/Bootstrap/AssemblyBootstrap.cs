@@ -32,6 +32,8 @@ internal static class AssemblyBootstrap
         "Microsoft.Scripting",
         "Microsoft.Dynamic",
         "YamlDotNet",
+        "Markdig",
+        "Microsoft.Web.WebView2",
     ];
 
     private static readonly List<AssemblyLoadContext> s_hookedContexts = [];
