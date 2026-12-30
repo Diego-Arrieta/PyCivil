@@ -21,6 +21,11 @@ copy /y "%OUT%\*.dll" "%BUNDLE%\Contents\" >nul
 if errorlevel 1 goto :error
 copy /y "%OUT%\PyCivil.Civil3D.deps.json" "%BUNDLE%\Contents\" >nul
 if errorlevel 1 goto :error
+if exist "%OUT%\lib" (
+    mkdir "%BUNDLE%\Contents\lib"
+    xcopy /e /i /y /q "%OUT%\lib\*" "%BUNDLE%\Contents\lib\" >nul
+    if errorlevel 1 goto :error
+)
 
 echo [3/4] Copying starter extensions ...
 if exist "%EXT%" (

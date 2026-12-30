@@ -21,11 +21,16 @@ if not exist "%DEST%\Contents" mkdir "%DEST%\Contents"
 copy /y "%~dp0PyCivil.bundle\PackageContents.xml" "%DEST%\" >nul
 if errorlevel 1 goto :error
 
-echo [3/4] Copying PyCivil binaries and deps.json ...
+echo [3/4] Copying PyCivil binaries, IronPython runtime, stdlib, and deps.json ...
 copy /y "%OUT%\*.dll" "%DEST%\Contents\" >nul
 if errorlevel 1 goto :error
 copy /y "%OUT%\PyCivil.Civil3D.deps.json" "%DEST%\Contents\" >nul
 if errorlevel 1 goto :error
+if exist "%OUT%\lib" (
+    if not exist "%DEST%\Contents\lib" mkdir "%DEST%\Contents\lib"
+    xcopy /e /i /y /q "%OUT%\lib\*" "%DEST%\Contents\lib\" >nul
+    if errorlevel 1 goto :error
+)
 
 echo [4/4] Copying starter extensions ...
 if exist "%EXT%" (
@@ -35,7 +40,7 @@ if exist "%EXT%" (
 )
 
 echo.
-echo Done. Start Civil 3D 2026 and test PYCIVILINFO, PYCIVILDEPS, PYCIVILLOGS, or PYCIVILCONFIG.
+echo Done. Start Civil 3D 2026 and test PYCIVILINFO, PYCIVILRUNFILE, PYCIVILDEPS, PYCIVILLOGS, or PYCIVILCONFIG.
 exit /b 0
 
 :error

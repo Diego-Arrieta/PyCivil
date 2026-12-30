@@ -1,15 +1,16 @@
 # PyCivil
 
-PyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2026**, built on **.NET 10** with an embedded **IronPython 3** engine (no external Python installation required).
+PyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2026**, built on **.NET 10** with an embedded **IronPython 3.4.3** engine and offline standard library (no external Python installation required).
 
 See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the complete architecture and phased roadmap.
 
 ## Structure
 
 - `src/PyCivil.Core/` — Pure `.NET 10` constants, paths, JSON configuration store (`PyCivilConfigStore`), and rolling file logger (`PyCivilLogger` / `PyCivilLog`).
-- `src/PyCivil.Runtime/` — Script execution contracts and engine abstraction boundary (IronPython 3.4.3 implementation in Phase 2).
-- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, and built-in diagnostic commands.
+- `src/PyCivil.Runtime/` — Embedded **IronPython 3.4.3** engine (`IronPythonEngine`), engine cache (`ScriptEngineManager`), hierarchical `sys.path` builder (`ScriptPathBuilder`), and offline `lib/ironpython-stdlib.zip`.
+- `src/PyCivil.Civil3D/` — Autodesk Civil 3D 2026 plugin (`net10.0-windows`), `AssemblyBootstrap`, and built-in commands.
 - `tests/PyCivil.Core.Tests/` — xUnit tests for core libraries.
+- `tests/PyCivil.Runtime.Tests/` — xUnit tests for IronPython 3.4.3 execution, `stdlib`, `sys.path`, and tracebacks.
 - `Bundle/` — Autodesk ApplicationPlugins bundle manifest (`R25.1` / Civil 3D 2026) and deployment scripts (`install.bat`, `uninstall.bat`, `package.bat`).
 - `Installer/` — Per-user WiX v5 MSI installer (`build-msi.ps1`, `PyCivil.wxs`).
 - `extensions/PyCivilCore.extension/` — Starter extension folder following the pyRevit-style convention.
@@ -46,10 +47,11 @@ dotnet test PyCivil.slnx -c Debug --no-build
   Produces `dist\PyCivil-v0.1.0.msi` (installs under `%APPDATA%\Autodesk\ApplicationPlugins\PyCivil.bundle\` without administrator privileges).
 - **Manual (`NETLOAD`)**: Run `NETLOAD` inside Civil 3D 2026 and select `src/PyCivil.Civil3D/bin/Release/net10.0-windows/PyCivil.Civil3D.dll`.
 
-## Available Commands (Phase 1)
+## Available Commands (Phase 2)
 
-- `PYCIVILINFO` — Displays version, .NET runtime, active AutoCAD document, Civil 3D document status, config path, and log path.
-- `PYCIVILDEPS` — Reports `AssemblyLoadContext` and managed dependency resolver diagnostics (also saved to `deps.log`).
+- `PYCIVILINFO` — Displays version, .NET runtime, IronPython engine/stdlib path, active AutoCAD/Civil 3D document status, config path, and log path.
+- `PYCIVILRUNFILE` — Executes any `.py` script in Document Context with `__acad_doc__`, `__db__`, `__ed__`, and `__civil__` pre-injected.
+- `PYCIVILDEPS` — Reports `AssemblyLoadContext` and loaded PyCivil / IronPython assembly diagnostics (also saved to `deps.log`).
 - `PYCIVILLOGS` — Shows recent errors from today's log and opens the active log file.
 - `PYCIVILLOGFOLDER` — Opens the PyCivil logs folder in Windows Explorer.
 - `PYCIVILCONFIG` — Ensures `pycivil_config.json` exists and opens it in the default editor.
@@ -59,6 +61,7 @@ dotnet test PyCivil.slnx -c Debug --no-build
 
 1. **Phase 0 (Done)**: .NET 10 solution scaffold for Civil 3D 2026, bundle manifest, tests, Git & GitHub setup.
 2. **Phase 1 (Done)**: `AssemblyBootstrap`, JSON configuration store, rolling file logger, diagnostic commands, bundle scripts & WiX v5 MSI installer.
-3. **Phase 2 (Next)**: Embed IronPython 3.4.3 engine inside `PyCivil.Runtime` with `stdlib`, redirected output, and traceback handling.
-4. **Phase 3–4**: Extension/YAML parser, dynamic Civil 3D ribbon builder, click modifiers, `startup.py`, and live `PYCIVILRELOAD` (MVP).
-5. **Phase 5–9**: Interactive output console, `pycivil.civil` wrapper, WPF forms & `PaletteSet`, event hooks, `PyCivilCore.extension`, Python Shell, CLI, and CI.
+3. **Phase 2 (Done)**: Embedded IronPython 3.4.3 engine with offline `ironpython-stdlib.zip`, UTF-8 stream capture, tracebacks, and `PYCIVILRUNFILE`.
+4. **Phase 3 (Next)**: Extension & `bundle.yaml` parser (`PyCivil.Core.Extensions`).
+5. **Phase 4**: Dynamic Civil 3D ribbon builder, click modifiers, `startup.py`, and live `PYCIVILRELOAD` (MVP).
+6. **Phase 5–9**: Interactive output console, `pycivil.civil` wrapper, WPF forms & `PaletteSet`, event hooks, `PyCivilCore.extension`, Python Shell, CLI, and CI.
