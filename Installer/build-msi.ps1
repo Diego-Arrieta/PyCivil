@@ -77,9 +77,10 @@ $sb = [System.Text.StringBuilder]::new()
 [void]$sb.AppendLine('  <Fragment>')
 [void]$sb.AppendLine('    <ComponentGroup Id="BundleFiles">')
 
+$bundlePrefix = $bundleDir.TrimEnd('\') + '\'
 $index = 0
 foreach ($file in $files) {
-    $relative = [System.IO.Path]::GetRelativePath($bundleDir, $file.FullName)
+    $relative = $file.FullName.Substring($bundlePrefix.Length)
     $relativeDir = [System.IO.Path]::GetDirectoryName($relative)
     $guid = Get-DeterministicGuid -Text ('PyCivil.bundle/' + ($relative -replace '\\', '/').ToLowerInvariant())
     $componentId = 'CMP_{0:D3}' -f $index

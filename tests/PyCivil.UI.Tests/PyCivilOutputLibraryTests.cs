@@ -35,7 +35,7 @@ public sealed class PyCivilOutputLibraryTests
                 BuiltinVariables = new Dictionary<string, object?>
                 {
                     ["__output__"] = host,
-                    ["__pycivil_version__"] = "0.4.0",
+                    ["__pycivil_version__"] = "0.5.0",
                 },
             });
 

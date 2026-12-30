@@ -4,9 +4,50 @@ Todos los cambios notables de **PyCivil** se documentan en este archivo. Las not
 
 | Versión | Fecha (UTC) | Host compatible | Runtime | Release |
 | --- | --- | --- | --- | --- |
+| [v0.5.0](#v050--2026-12-30--live-civil-3d-mcp--agent-host) | 2026-12-30 | Civil 3D 2025–2027 | `.NET 8` + `.NET 10` | [v0.5.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.5.0) |
 | [v0.4.0](#v040--2026-12-30--autodesk-civil-3d-20252027) | 2026-12-30 | Civil 3D 2025–2027 | `.NET 8` + `.NET 10` | [v0.4.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.4.0) |
 | [v0.3.0](#v030--2026-12-30--autodesk-civil-3d-2026) | 2026-12-30 | Civil 3D 2026 | `.NET 10` | [v0.3.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.3.0) |
 | [v0.2.0](#v020--2026-12-30--autodesk-civil-3d-2026) | 2026-12-30 | Civil 3D 2026 | `.NET 10` | [v0.2.0](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.2.0) |
+
+---
+
+## v0.5.0 — 2026-12-30 — Live Civil 3D MCP & Agent Host
+
+**PyCivil v0.5.0** adapta la arquitectura MCP de **dos procesos** de pyRevit para interactuar con sesiones abiertas de **Autodesk Civil 3D 2025–2027** de forma segura y controlada.
+
+### Añadido
+- **Arquitectura MCP de dos procesos (`pycivil mcp` ↔ Named Pipe ↔ `AgentHost`)**:
+  - Núcleo compartido en `PyCivil.Core/Agent/`: `AgentPipeName` (`pycivil-agent-<pid>-<32hex>`), `BoundedLineReader` (16 Mi chars), `AgentPipeServer` (`CreateNamedPipe` nativo con `PIPE_REJECT_REMOTE_CLIENTS`, DACL solo usuario actual + denegación de `NetworkSid`, hasta 4 conexiones simultáneas), `AgentPipeClient` (descubrimiento, limpieza de registros obsoletos, verificación de propietario por SID, semántica `not_sent`/`not_run`/`unknown`), `AgentSessionState`, `AgentRunRecordStore` (registros atómicos con paginación segura) y `AgentRunResultCompactor`.
+  - Host en proceso dentro de Civil 3D (`PyCivil.Civil3D/Agent/`): `AgentHost`, `AgentDispatcher` (cola FIFO en hilo principal con `ExecuteInApplicationContext` y detección de diálogos modales/`run_hung`), `AgentDocumentRegistry` (claves opacas `doc-...` y `since_last_call`), `AgentApiLookup` (reflexión sin bloquear el hilo principal), `AgentContextBuilder`, `AgentInspector`, `AgentPresenter`, `AgentScriptRunner` (con `WarmUp()`) y `AgentRunGuard` (`DocumentLock`, transacción externa única, veto de cierre, preview resaltado y confirmación `Yes/No` en `policy=ask`).
+- **Runner Python en motor IronPython 3.4.3 (`pycivillib/pycivil/agent/`)**: captura de salida acotada (64 KB), reescritura AST/tokens para timeouts en bucles `for`/`while` y narrowing de `except:`/`except BaseException:`, soporte de `workspace` con recarga en caliente y serialización JSON de tipos AutoCAD/Civil 3D.
+- **Servidor MCP dual-era (`PyCivil.CLI`)**: soporte concurrente para protocolo *legacy* (`2024-11-05`, `2025-03-26`, `2025-06-18`) y *moderno* (`2026-07-28`), `notifications/cancelled`, latidos `notifications/progress` cada 10s, validación estricta de `inputSchema` y **9 herramientas en vivo**: `list_civil_instances`, `request_session`, `get_context`, `inspect_elements`, `show_elements`, `lookup_civil_api`, `run_query`, `run_modify` y `get_run`.
+- **Seguridad y consentimiento por defecto**: `policy = ask`, `session_start = manual` y nuevo comando nativo `PYCIVILAGENT` (`Start`/`Pause`/`Resume`/`End`/`Status`/`Policy`) registrado en `PackageContents.xml`.
+- **Comandos CLI `pycivil agent`**: `status`, `session <status|pause|end>`, `runs`, `show <run_id|request_id>` y `config`. Además `pycivil mcp --civil <year|series|pid>` fija una instancia por defecto.
+- **Documentación de conexión MCP (`docs/MCP.md`)**: guías paso a paso para **Antigravity (`agy`)**, **OpenCode**, **Claude Code**, **OpenAI Codex / ChatGPT Desktop**, **Cursor**, **VS Code** y **GitHub Copilot CLI / Desktop**.
+
+### Cambiado
+- **Reemplazo del catálogo MCP anterior**: los 6 tools CLI/headless previos se sustituyen por las 9 herramientas en vivo sobre Named Pipe.
+- **Pestaña `PyCivil` unificada**: los paneles de `PyCivilTools.extension` (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) se integran en la misma pestaña `PyCivil.tab` junto al núcleo.
+- **Compatibilidad Windows PowerShell 5.1**: `Installer/build-msi.ps1` reemplaza `Path.GetRelativePath` por slicing compatible con PowerShell 5.1 y 7+.
+- Plugin de Antigravity (`integrations/agy-plugin/pycivil-cli/`) actualizado para reflejar el nuevo flujo MCP en vivo.
+
+### Artefactos
+| Archivo | Tamaño | Descripción |
+| --- | --- | --- |
+| [`PyCivil-v0.5.0.msi`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil-v0.5.0.msi) | 10,579,676 bytes | Instalador MSI por usuario (sin administrador), multi-versión `R25` + `R26` |
+| [`PyCivil.zip`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil.zip) | 11,506,071 bytes | Bundle portable; extraer en `%APPDATA%\Autodesk\ApplicationPlugins\` |
+
+Checksums SHA-256:
+
+```text
+EB1F5555508DD1FEE6467FDB6F88CFDAD65571DA04D14689F190BB5AD56EC365  PyCivil-v0.5.0.msi
+CD9BEDD9AB97E420100ED7FDC0DCD586BE65F798D815A5EB7B5C75A2B41CF21C  PyCivil.zip
+```
+
+### Verificación
+- Build Release con `0` advertencias y `0` errores para `net8.0`, `net10.0`, `net8.0-windows` y `net10.0-windows`.
+- `162/162` pruebas xUnit superadas (`112` Core, `24` UI, `26` Runtime).
+- `0` DLLs de Autodesk filtradas en `R25` y `R26`; `185` archivos en `PyCivil.bundle`.
 
 ---
 
