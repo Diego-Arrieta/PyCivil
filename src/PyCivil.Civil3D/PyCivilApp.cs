@@ -1,13 +1,16 @@
+using System.Runtime.CompilerServices;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 using PyCivil.Civil3D.Bootstrap;
 using PyCivil.Civil3D.Execution;
+using PyCivil.Civil3D.Palettes;
 using PyCivil.Civil3D.Ribbon;
 using PyCivil.Civil3D.Session;
 using PyCivil.Core;
 using PyCivil.Core.Config;
 using PyCivil.Core.Diagnostics;
 using PyCivil.Runtime.IronPython;
+using PyCivil.UI.Forms;
 using PyCivil.UI.Output;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -27,12 +30,16 @@ public sealed class PyCivilApp : IExtensionApplication
     private static IronPythonEngine? s_scriptEngine;
     private static SessionManager? s_session;
     private static OutputWindowManager? s_outputWindows;
+    private static object? s_paletteHost;
+    private static IFormsHost? s_formsHost;
 
     internal static PyCivilPaths Paths => s_paths ??= new PyCivilPaths();
     internal static PyCivilConfigStore ConfigStore => s_configStore ??= new PyCivilConfigStore(Paths);
     internal static PyCivilConfig Config => s_config ??= PyCivilConfig.CreateDefault();
     internal static IronPythonEngine ScriptEngine => s_scriptEngine ??= new IronPythonEngine();
     internal static SessionManager Session => s_session ??= new SessionManager();
+
+    internal static IFormsHost FormsHost => s_formsHost ??= CreateFormsHostForSession();
 
     internal static OutputWindowManager OutputWindows => s_outputWindows ??= new OutputWindowManager(
         Paths.CacheDirectory,
@@ -80,6 +87,8 @@ public sealed class PyCivilApp : IExtensionApplication
                 DefaultPersistentEngine = s_config.PersistentEngine,
             });
 
+            s_formsHost = CreateFormsHostForSession();
+
             s_outputWindows = new OutputWindowManager(
                 s_paths.CacheDirectory,
                 linkHandler: SelectionZoomBridge.HandleLinkClick,
@@ -109,11 +118,48 @@ public sealed class PyCivilApp : IExtensionApplication
     public void Terminate()
     {
         PyCivilLog.Info("Startup", "PyCivil terminating.");
+        if (s_paletteHost is not null)
+            ClosePalettesNoInline(s_paletteHost);
         s_outputWindows?.CloseAll();
         s_session?.Terminate();
         s_scriptEngine?.Dispose();
         AssemblyBootstrap.Uninstall();
         PyCivilLog.Shutdown();
+    }
+
+    private static IFormsHost CreateFormsHostForSession()
+    {
+        if (!IsGuiSession)
+            return new HeadlessFormsHost(WriteToEditor);
+
+        try
+        {
+            return CreateGuiFormsHostNoInline();
+        }
+        catch
+        {
+            return new HeadlessFormsHost(WriteToEditor);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static IFormsHost CreateGuiFormsHostNoInline()
+    {
+        var paletteHost = new PaletteHost();
+        s_paletteHost = paletteHost;
+        return new WpfFormsHost(
+            ownerProvider: TryGetMainWindowHandle,
+            darkThemeProvider: RibbonIconLoader.IsDarkTheme,
+            registerPalette: paletteHost.Register,
+            showPalette: paletteHost.Show,
+            hidePalette: paletteHost.Hide);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ClosePalettesNoInline(object host)
+    {
+        if (host is PaletteHost paletteHost)
+            paletteHost.CloseAll();
     }
 
     internal static void RefreshConfig()

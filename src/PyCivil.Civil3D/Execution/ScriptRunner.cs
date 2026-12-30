@@ -264,6 +264,7 @@ internal static class ScriptRunner
             ["__pycivil_version__"] = PyCivilConstants.GetVersion(),
             ["__bundle__"] = component,
             ["__output__"] = outputHost,
+            ["__forms__"] = PyCivilApp.FormsHost,
             ["__selfinit_phase__"] = isSelfInit,
         };
 
@@ -277,6 +278,7 @@ internal static class ScriptRunner
             ["__civil__"] = hostVars["__civil__"],
             ["__pycivil_version__"] = hostVars["__pycivil_version__"],
             ["__output__"] = hostVars["__output__"],
+            ["__forms__"] = hostVars["__forms__"],
             ["__pycivil_envvars__"] = s_sessionEnvVars,
         };
 
@@ -291,6 +293,10 @@ internal static class ScriptRunner
             .ToList();
 
         assemblies.Add(typeof(PyCivilLog).Assembly);
+        assemblies.Add(typeof(IOutputHost).Assembly);
+        assemblies.Add(typeof(System.Windows.Window).Assembly);
+        assemblies.Add(typeof(System.Windows.Media.Visual).Assembly);
+        assemblies.Add(typeof(System.Windows.DependencyObject).Assembly);
         return assemblies;
     }
 
