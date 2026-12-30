@@ -41,7 +41,7 @@ public sealed class PyCivilFormsLibraryTests
                 assert not pb.cancelled
                 pb.update_progress(2, 2, "done")
 
-            forms.toast("Done!", title="PyCivil")
+            forms.toast("Done!", title="pyCivil")
             assert forms.dockable.register_palette("my_pal", "My Palette", object()) is True
             assert forms.dockable.show_palette("my_pal") is True
             assert forms.dockable.hide_palette("my_pal") is True
@@ -70,16 +70,16 @@ public sealed class PyCivilFormsLibraryTests
         public string? LastToast { get; private set; }
         public int ProgressUpdates { get; private set; }
 
-        public string Alert(string message, string title = "PyCivil", string? subMessage = null, bool ok = true, bool cancel = false, bool yes = false, bool no = false) => "yes";
-        public string? AskForString(string defaultValue = "", string prompt = "", string title = "PyCivil") => $"edited-{defaultValue}";
-        public double? AskForNumberSlider(double defaultValue = 0, double min = 0, double max = 100, double interval = 1, string prompt = "", string title = "PyCivil") => 7.5;
+        public string Alert(string message, string title = "pyCivil", string? subMessage = null, bool ok = true, bool cancel = false, bool yes = false, bool no = false) => "yes";
+        public string? AskForString(string defaultValue = "", string prompt = "", string title = "pyCivil") => $"edited-{defaultValue}";
+        public double? AskForNumberSlider(double defaultValue = 0, double min = 0, double max = 100, double interval = 1, string prompt = "", string title = "pyCivil") => 7.5;
         public IReadOnlyList<SelectListItem>? SelectFromList(IEnumerable<SelectListItem> items, string title = "Seleccionar", double width = 460, double height = 520, string buttonName = "Seleccionar", bool multiselect = false) => items.ToList();
-        public string? CommandSwitch(IEnumerable<string> options, string message = "Seleccionar opción", string title = "PyCivil") => options.Last();
+        public string? CommandSwitch(IEnumerable<string> options, string message = "Seleccionar opción", string title = "pyCivil") => options.Last();
         public IReadOnlyList<string>? PickFiles(string title = "Seleccionar archivo", string filter = "Todos (*.*)|*.*", string initialDir = "", bool multiselect = false) => [@"C:\test\in.dwg"];
         public string? SaveFile(string title = "Guardar archivo", string filter = "Todos (*.*)|*.*", string initialDir = "", string defaultName = "") => @"C:\test\out.csv";
         public string? PickFolder(string title = "Seleccionar carpeta", string initialDir = "") => @"C:\test";
         public IProgressBarHandle CreateProgressBar(string title = "Procesando...", bool cancellable = true) => new FakeProgressBar(this);
-        public void ShowToast(string message, string title = "PyCivil", double durationSeconds = 4.0) => LastToast = message;
+        public void ShowToast(string message, string title = "pyCivil", double durationSeconds = 4.0) => LastToast = message;
         public object LoadXaml(string xamlSource, bool isLiteralString = false) => new object();
         public IReadOnlyDictionary<string, object> GetNamedElements(object rootElement) => new Dictionary<string, object>();
         public void ApplyWindowHost(object window) { }

@@ -1,19 +1,19 @@
 ---
 name: pycivil-cli
 description: >-
-  Use this skill when working with Autodesk Civil 3D 2025-2027 via PyCivil MCP or CLI:
+  Use this skill when working with Autodesk Civil 3D 2025-2027 via pyCivil MCP or CLI:
   connecting to live Civil 3D sessions over named pipe, requesting session approval,
   inspecting drawings and entities, looking up AutoCAD/Civil 3D APIs, running read-only
   queries or guarded IronPython 3.4.3 modifications, and reviewing recorded runs.
 ---
 
-# PyCivil Live Agent MCP & CLI Skill
+# pyCivil Live Agent MCP & CLI Skill
 
 `pycivil mcp` connects to running Autodesk Civil 3D 2025–2027 sessions using a local Windows named pipe (`\\.\pipe\pycivil-agent-<pid>-<nonce>`), modeled after pyRevit's two-process MCP architecture.
 
 ## Live Civil 3D MCP Tools (9)
 
-- `list_civil_instances` — List running Civil 3D sessions hosting the PyCivil agent named pipe, with version, series (`R25`/`R26`), PID, responsiveness, and session state.
+- `list_civil_instances` — List running Civil 3D sessions hosting the pyCivil agent named pipe, with version, series (`R25`/`R26`), PID, responsiveness, and session state.
 - `request_session` — Ask the user inside Civil 3D to approve an agent session on open drawings (rate-limited to once per minute).
 - `get_context` — Snapshot of the target Civil 3D host, scripting notes, agent policy/session, open drawings with opaque `key` values, active drawing summary, and `since_last_call` edits. Call this first.
 - `inspect_elements` — Inspect up to 50 entities by hex handle inside a read-only transaction (`class`, `layer`, `bounds`, scalar properties, XData apps).

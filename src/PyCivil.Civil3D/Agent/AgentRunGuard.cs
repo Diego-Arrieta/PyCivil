@@ -260,7 +260,7 @@ internal sealed class AgentRunGuard
 
                             System.Windows.Forms.DialogResult answer = System.Windows.Forms.MessageBox.Show(
                                 promptText,
-                                "PyCivil Agent — Approve Changes",
+                                "pyCivil Agent — Approve Changes",
                                 System.Windows.Forms.MessageBoxButtons.YesNo,
                                 System.Windows.Forms.MessageBoxIcon.Question,
                                 System.Windows.Forms.MessageBoxDefaultButton.Button2);

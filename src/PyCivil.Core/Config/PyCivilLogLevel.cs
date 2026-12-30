@@ -1,7 +1,7 @@
 namespace PyCivil.Core.Config;
 
 /// <summary>
-/// Minimum severity level for PyCivil log entries.
+/// Minimum severity level for pyCivil log entries.
 /// </summary>
 public enum PyCivilLogLevel
 {

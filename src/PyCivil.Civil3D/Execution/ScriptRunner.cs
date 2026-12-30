@@ -14,7 +14,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace PyCivil.Civil3D.Execution;
 
 /// <summary>
-/// Centralized runner bridging PyCivil execution requests to <see cref="PyCivilApp.ScriptEngine"/>.
+/// Centralized runner bridging pyCivil execution requests to <see cref="PyCivilApp.ScriptEngine"/>.
 /// </summary>
 internal static class ScriptRunner
 {
@@ -194,11 +194,11 @@ internal static class ScriptRunner
     private static IOutputHost CreateOutputHost(string title)
     {
         if (PyCivilApp.IsGuiSession)
-            return PyCivilApp.OutputWindows.CreateHost($"PyCivil — {title}", clearOnFirstWrite: true);
+            return PyCivilApp.OutputWindows.CreateHost($"pyCivil — {title}", clearOnFirstWrite: true);
 
         return new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme())
         {
-            Title = $"PyCivil — {title}",
+            Title = $"pyCivil — {title}",
         };
     }
 
@@ -245,7 +245,7 @@ internal static class ScriptRunner
     private static void WriteErrorLine(Document? activeDoc, string message)
     {
         if (activeDoc is not null)
-            activeDoc.Editor.WriteMessage($"\n[PyCivil]{message}");
+            activeDoc.Editor.WriteMessage($"\n[pyCivil]{message}");
         else
             PyCivilApp.WriteToEditor(message);
     }

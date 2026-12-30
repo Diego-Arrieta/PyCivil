@@ -10,11 +10,11 @@ from pycivil.forms import dockable
 def _get_host():
     host = get_builtin("__forms__", None)
     if host is None:
-        raise RuntimeError("PyCivil forms host (__forms__) is not available.")
+        raise RuntimeError("pyCivil forms host (__forms__) is not available.")
     return host
 
 
-def alert(msg, title="PyCivil", sub_msg=None, ok=True, cancel=False, yes=False, no=False, exitscript=False):
+def alert(msg, title="pyCivil", sub_msg=None, ok=True, cancel=False, yes=False, no=False, exitscript=False):
     """Displays a modal alert dialog.
 
     Returns True for OK/Yes, False for No/Cancel.
@@ -27,12 +27,12 @@ def alert(msg, title="PyCivil", sub_msg=None, ok=True, cancel=False, yes=False, 
     return accepted
 
 
-def ask_for_string(default="", prompt="", title="PyCivil"):
+def ask_for_string(default="", prompt="", title="pyCivil"):
     """Prompts the user for a single line of text."""
     return _get_host().AskForString(str(default), str(prompt), str(title))
 
 
-def ask_for_one_item(items, default=None, prompt="Seleccionar un elemento", title="PyCivil"):
+def ask_for_one_item(items, default=None, prompt="Seleccionar un elemento", title="pyCivil"):
     """Shows a single-select list and returns the chosen item or ``default``."""
     selected = SelectFromList.show(items, title=title, button_name="Aceptar", multiselect=False)
     if selected is None:
@@ -40,7 +40,7 @@ def ask_for_one_item(items, default=None, prompt="Seleccionar un elemento", titl
     return selected
 
 
-def ask_for_number_slider(default=0.0, min_val=0.0, max_val=100.0, interval=1.0, prompt="", title="PyCivil"):
+def ask_for_number_slider(default=0.0, min_val=0.0, max_val=100.0, interval=1.0, prompt="", title="pyCivil"):
     """Prompts the user for a numeric value using a slider."""
     return _get_host().AskForNumberSlider(
         float(default), float(min_val), float(max_val), float(interval), str(prompt), str(title)
@@ -102,7 +102,7 @@ class CommandSwitchWindow(object):
     """Searchable button-list command chooser."""
 
     @staticmethod
-    def show(context, message="Seleccionar opción", title="PyCivil"):
+    def show(context, message="Seleccionar opción", title="pyCivil"):
         options = [str(x) for x in context]
         return _get_host().CommandSwitch(options, str(message), str(title))
 
@@ -160,7 +160,7 @@ def pick_folder(title="Seleccionar carpeta", init_dir=""):
     return _get_host().PickFolder(str(title), str(init_dir))
 
 
-def toast(message, title="PyCivil", duration_sec=4.0):
+def toast(message, title="pyCivil", duration_sec=4.0):
     """Displays a non-intrusive bottom-right toast notification."""
     _get_host().ShowToast(str(message), str(title), float(duration_sec))
 

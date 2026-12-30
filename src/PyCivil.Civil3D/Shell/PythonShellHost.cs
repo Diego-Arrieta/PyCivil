@@ -13,7 +13,7 @@ using PyCivil.UI.Shell;
 namespace PyCivil.Civil3D.Shell;
 
 /// <summary>
-/// Manages PyCivil's singleton non-modal IronPython 3 REPL shell window inside Civil 3D.
+/// Manages pyCivil's singleton non-modal IronPython 3 REPL shell window inside Civil 3D.
 /// </summary>
 internal static class PythonShellHost
 {
@@ -115,7 +115,7 @@ internal static class PythonShellHost
 
         Document? doc = ScriptRunner.TryGetActiveDocument();
         IOutputHost outputHost = PyCivilApp.IsGuiSession
-            ? PyCivilApp.OutputWindows.CreateHost("PyCivil Shell Output", clearOnFirstWrite: false)
+            ? PyCivilApp.OutputWindows.CreateHost("pyCivil Shell Output", clearOnFirstWrite: false)
             : new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme());
 
         Dictionary<string, object?> hostVars = ScriptRunner.BuildHostVariables(

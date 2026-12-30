@@ -13,7 +13,7 @@ class Transaction(object):
     """
 
     def __init__(self, name="", db=None, commit=True, read_only=False):
-        self.name = name or "PyCivil Transaction"
+        self.name = name or "pyCivil Transaction"
         self.db = db if db is not None else get_builtin("__db__", None)
         self.auto_commit = commit and (not read_only)
         self.read_only = read_only

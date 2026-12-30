@@ -6,7 +6,7 @@ from pycivil.civil import sites
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Auditoría de Feature Lines")
+    out.set_title("pyCivil Tools — Auditoría de Feature Lines")
     out.print_md("# Auditoría de Feature Lines")
 
     fls = sites.list_feature_lines()

@@ -7,7 +7,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace PyCivil.Civil3D.Hooks;
 
 /// <summary>
-/// Manages lazy AutoCAD / Civil 3D event subscriptions for discovered PyCivil hook scripts.
+/// Manages lazy AutoCAD / Civil 3D event subscriptions for discovered pyCivil hook scripts.
 /// Guarantees clean teardown on reload so handlers are never duplicated.
 /// </summary>
 internal sealed class HookRegistry

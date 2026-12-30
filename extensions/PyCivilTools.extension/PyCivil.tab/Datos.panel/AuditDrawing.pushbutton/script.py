@@ -7,7 +7,7 @@ from pycivil.civil.transactions import ReadTransaction
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Auditoría del Dibujo")
+    out.set_title("pyCivil Tools — Auditoría del Dibujo")
     out.print_md("# Auditoría de Capas, Bloques y Entidades")
 
     layer_list = layers.list_layers()

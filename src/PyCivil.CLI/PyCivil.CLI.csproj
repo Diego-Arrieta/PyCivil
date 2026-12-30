@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>pycivil</AssemblyName>
     <RootNamespace>PyCivil.CLI</RootNamespace>
-    <Description>Command-line management and headless runner for PyCivil (Civil 3D 2026).</Description>
+    <Description>Command-line management and live MCP server for pyCivil (Civil 3D 2025-2027).</Description>
   </PropertyGroup>
 
   <ItemGroup>

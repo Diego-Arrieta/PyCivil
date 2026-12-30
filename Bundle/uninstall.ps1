@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 
 if (Test-Path -LiteralPath $Destination) {
     Remove-Item -LiteralPath $Destination -Recurse -Force
-    Write-Host "Removed PyCivil bundle from $Destination"
+    Write-Host "Removed pyCivil bundle from $Destination"
 } else {
-    Write-Host "PyCivil bundle is not installed at $Destination"
+    Write-Host "pyCivil bundle is not installed at $Destination"
 }

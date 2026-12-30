@@ -1,1 +1,1 @@
-"""Shared pure-Python helper utilities for PyCivil scripts."""
+"""Shared pure-Python helper utilities for pyCivil scripts."""

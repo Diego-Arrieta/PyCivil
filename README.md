@@ -1,6 +1,6 @@
-# PyCivil
+# pyCivil
 
-PyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2025–2027**, built with multi-targeting (**.NET 8 / .NET 10**) and an embedded **IronPython 3.4.3** engine + offline standard library (no external Python installation required).
+pyCivil is a **pyRevit-inspired extensibility framework for Autodesk Civil 3D 2025–2027**, built with multi-targeting (**.NET 8 / .NET 10**) and an embedded **IronPython 3.4.3** engine + offline standard library (no external Python installation required).
 
 ## Civil 3D Compatibility Matrix
 
@@ -38,8 +38,8 @@ pwsh -NoProfile -File Bundle\install.ps1
   - `pycivil.script`, `pycivil.output`, `pycivil.forms` (`dockable`), `pycivil.hooks`, `pycivil.preflight` (7 checks), `pycivil.userconfig`, `pycivil.coreutils`
   - `pycivil.civil` (20 modules: `Transaction`, `geom`, `units`, `selection`, `layers`, `blocks`, `modify`, `surfaces`, `alignments`, `profiles`, `corridors`, `pipe_networks`, `pressure_pipes`, `sites`, `parcels`, `styles`, `cogo_points`, `sample_lines`, `property_sets`)
 - `extensions/`:
-  - `PyCivilCore.extension` — Core panel in the `PyCivil` ribbon tab (`Reload`, `Search`, `RunScript`, `PythonShell`, `Extensions`, `Settings`, `Inspector`, `Logs`, `Diagnostics`, `About`, `Hooks`, `Update`, `Docs`) with light/dark PNG icons.
-  - `PyCivilTools.extension` — Bundled Civil 3D suite across 4 panels & 14 tools (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) merged into the same `PyCivil` ribbon tab with light/dark PNG icons.
+  - `PyCivilCore.extension` — Core panel in the `pyCivil` ribbon tab (`Reload`, `Search`, `RunScript`, `PythonShell`, `Extensions`, `Settings`, `Inspector`, `Logs`, `Diagnostics`, `About`, `Hooks`, `Update`, `Docs`) with light/dark PNG icons.
+  - `PyCivilTools.extension` — Bundled Civil 3D suite across 4 panels & 14 tools (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) merged into the same `pyCivil` ribbon tab with light/dark PNG icons.
 - `examples/` — Standalone scripts (`01`–`09`) and `PyCivilExamples.extension` sample ribbon tab.
 - `integrations/agy-plugin/pycivil-cli/` — Antigravity (`agy`) plugin with MCP configuration and `pycivil-cli` skill guidance.
 - `tools/generate-icons.ps1` — Reproducible WPF renderer generating 32×32 light/dark PNG icons for all extension buttons; `tools/install-agy-plugin.ps1` publishes the CLI and installs the Antigravity plugin.
@@ -79,11 +79,11 @@ Full release notes, artifact sizes and SHA-256 checksums are in [docs/CHANGELOG.
 
 - **v0.2.0**: Phases 0–9 complete (core host, IronPython 3.4.3, dynamic ribbon, output console, `pycivil.civil`, WPF forms & `PaletteSet`, event hooks, Python Shell REPL, Settings/Extensions dialogs, `pycivil.preflight`, `pycivil` CLI, WiX v5 MSI, CI).
 - **v0.3.0**: Light/dark PNG icons for all buttons (70 generated PNGs), Spotlight-style `PYCIVILSEARCH` command palette, Git extension install/pull (`ExtensionsManagerDialog` + CLI), `PYCIVILUPDATE` GitHub release checker, 5 new `pycivil.civil` modules (`sites`, `parcels`, `pressure_pipes`, `styles`, `modify`), 3 new `preflight` checks, and `PyCivilTools.extension` expanded to 4 panels / 14 tools.
-- **v0.5.0** ([release](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.5.0)): Live two-process **Civil 3D MCP & Agent Host** (`pycivil mcp` stdio ↔ per-user Windows named pipe ↔ in-process `AgentHost`), 9 live tools (`list_civil_instances`, `request_session`, `get_context`, `inspect_elements`, `show_elements`, `lookup_civil_api`, `run_query`, `run_modify`, `get_run`), dual-era MCP (`2024-11-05`–`2026-07-28`), `PYCIVILAGENT` consent workflow (`policy=ask`, `session_start=manual`), `pycivil agent` CLI, IronPython 3.4.3 `_runner.py` with timeout rewriting, [docs/MCP.md](docs/MCP.md) harness setup guide, and unified `PyCivil` ribbon tab. Artifacts: [`PyCivil-v0.5.0.msi`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil-v0.5.0.msi) · [`PyCivil.zip`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil.zip).
+- **v0.5.0** ([release](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.5.0)): Live two-process **Civil 3D MCP & Agent Host** (`pycivil mcp` stdio ↔ per-user Windows named pipe ↔ in-process `AgentHost`), 9 live tools (`list_civil_instances`, `request_session`, `get_context`, `inspect_elements`, `show_elements`, `lookup_civil_api`, `run_query`, `run_modify`, `get_run`), dual-era MCP (`2024-11-05`–`2026-07-28`), `PYCIVILAGENT` consent workflow (`policy=ask`, `session_start=manual`), `pycivil agent` CLI, IronPython 3.4.3 `_runner.py` with timeout rewriting, [docs/MCP.md](docs/MCP.md) harness setup guide, and unified `pyCivil` ribbon tab. Artifacts: [`PyCivil-v0.5.0.msi`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil-v0.5.0.msi) · [`PyCivil.zip`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.5.0/PyCivil.zip).
 - **v0.4.0** ([release](https://github.com/Diego-Arrieta/PyCivil/releases/tag/v0.4.0)): Multi-version compatibility for **Autodesk Civil 3D 2025–2027** (`R25` `net8.0-windows` + `R26` `net10.0-windows`, shared assets), pure NuGet build (no local `AdWindows.dll`/`AcWindows.dll` paths), dynamic host year detection, multi-series CLI & MCP (`--year` / `year`), `pycivil mcp` stdio server + Antigravity (`agy`) plugin installer, MIT License, and full-solution `.NET 8 + .NET 10` GitHub Actions CI. Artifacts: [`PyCivil-v0.4.0.msi`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.4.0/PyCivil-v0.4.0.msi) · [`PyCivil.zip`](https://github.com/Diego-Arrieta/PyCivil/releases/download/v0.4.0/PyCivil.zip).
 
 ## License & Credits
 
 Released under the [MIT License](LICENSE).
 
-Inspired by [pyRevit](https://github.com/pyrevitlabs/pyRevit) (GPL-3.0). PyCivil is an independent clean-room implementation for Autodesk Civil 3D and includes no pyRevit source code. Not affiliated with Autodesk or pyRevitLabs.
+Inspired by [pyRevit](https://github.com/pyrevitlabs/pyRevit) (GPL-3.0). pyCivil is an independent clean-room implementation for Autodesk Civil 3D and includes no pyRevit source code. Not affiliated with Autodesk or pyRevitLabs.

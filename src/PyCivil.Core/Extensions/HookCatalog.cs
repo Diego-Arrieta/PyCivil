@@ -7,7 +7,7 @@ namespace PyCivil.Core.Extensions;
 /// </summary>
 public static class HookCatalog
 {
-    /// <summary>Fired after PyCivil finishes loading extensions and registering hooks.</summary>
+    /// <summary>Fired after pyCivil finishes loading extensions and registering hooks.</summary>
     public const string AppInit = "app-init";
 
     /// <summary>Fired periodically while the host application is idle (throttled).</summary>
@@ -47,7 +47,7 @@ public static class HookCatalog
     public const string CommandCancelled = "command-cancelled";
 
     /// <summary>
-    /// Case-insensitive set of all built-in event names recognized by PyCivil.
+    /// Case-insensitive set of all built-in event names recognized by pyCivil.
     /// </summary>
     public static IReadOnlySet<string> SupportedEvents { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -67,7 +67,7 @@ public static class HookCatalog
     };
 
     /// <summary>
-    /// Returns <see langword="true"/> when <paramref name="eventName"/> is a known PyCivil hook event.
+    /// Returns <see langword="true"/> when <paramref name="eventName"/> is a known pyCivil hook event.
     /// </summary>
     public static bool IsKnownEvent(string eventName) =>
         !string.IsNullOrWhiteSpace(eventName) && SupportedEvents.Contains(eventName.Trim());

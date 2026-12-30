@@ -1,6 +1,6 @@
 {
-  "name": "PyCivil Core",
-  "description": "Core ribbon tab and built-in tools for PyCivil in Autodesk Civil 3D 2025-2027.",
+  "name": "pyCivil Core",
+  "description": "Core ribbon tab and built-in tools for pyCivil in Autodesk Civil 3D 2025-2027.",
   "author": "Diego-Arrieta",
   "url": "https://github.com/Diego-Arrieta/PyCivil",
   "type": "extension",

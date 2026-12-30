@@ -25,22 +25,22 @@ from pycivil.civil import (
 
 
 def get_acad_doc():
-    """Returns the active AutoCAD Document injected by PyCivil."""
+    """Returns the active AutoCAD Document injected by pyCivil."""
     return get_builtin("__acad_doc__", None)
 
 
 def get_db():
-    """Returns the active AutoCAD Database injected by PyCivil."""
+    """Returns the active AutoCAD Database injected by pyCivil."""
     return get_builtin("__db__", None)
 
 
 def get_ed():
-    """Returns the active AutoCAD Editor injected by PyCivil."""
+    """Returns the active AutoCAD Editor injected by pyCivil."""
     return get_builtin("__ed__", None)
 
 
 def get_civil_doc():
-    """Returns the active Civil 3D CivilDocument injected by PyCivil."""
+    """Returns the active Civil 3D CivilDocument injected by pyCivil."""
     return get_builtin("__civil__", None)
 
 

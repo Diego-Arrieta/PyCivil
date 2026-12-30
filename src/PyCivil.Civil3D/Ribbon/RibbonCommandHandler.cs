@@ -11,7 +11,7 @@ using ModifierKeys = System.Windows.Input.ModifierKeys;
 namespace PyCivil.Civil3D.Ribbon;
 
 /// <summary>
-/// WPF <see cref="ICommand"/> bridging Ribbon button clicks to PyCivil execution and click modifiers.
+/// WPF <see cref="ICommand"/> bridging Ribbon button clicks to pyCivil execution and click modifiers.
 /// </summary>
 internal sealed class RibbonCommandHandler : ICommand
 {
@@ -228,7 +228,7 @@ internal sealed class RibbonCommandHandler : ICommand
 
         if (doc is null)
         {
-            PyCivilApp.WriteToEditor("Open a drawing before running this PyCivil command.");
+            PyCivilApp.WriteToEditor("Open a drawing before running this pyCivil command.");
             return;
         }
 

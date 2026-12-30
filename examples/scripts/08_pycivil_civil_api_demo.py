@@ -8,11 +8,11 @@ from pycivil import civil, script
 def main():
     logger = script.get_logger("CivilApiDemo")
     out = script.get_output()
-    out.set_title("PyCivil API Demo")
+    out.set_title("pyCivil API Demo")
 
     script.set_envvar("last_demo_version", script.get_pycivil_version())
 
-    with civil.WriteTransaction("PyCivil API Demo") as tr:
+    with civil.WriteTransaction("pyCivil API Demo") as tr:
         civil.layers.ensure_layer("PYCIVIL_API_DEMO", color_index=3, tr=tr)
         line = Line(civil.geom.pt3d(0, 0, 0), civil.geom.pt3d(50, 25, 0))
         line_id = tr.add(line, layer="PYCIVIL_API_DEMO")

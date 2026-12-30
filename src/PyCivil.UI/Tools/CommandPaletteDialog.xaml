@@ -1,7 +1,7 @@
 <Window x:Class="PyCivil.UI.Tools.CommandPaletteDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PyCivil — Buscar Comando"
+        Title="pyCivil — Buscar Comando"
         Width="600"
         Height="460"
         MinWidth="460"

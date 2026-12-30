@@ -1,10 +1,10 @@
 # PyCivilCore.extension
 
-Core extension bundled with **PyCivil** for Autodesk Civil 3D 2025–2027. It adds the **PyCivil** ribbon tab with the framework's built-in commands (all with light/dark 32×32 PNG icons via `icon.png` / `icon.dark.png`).
+Core extension bundled with **pyCivil** for Autodesk Civil 3D 2025–2027. It adds the **pyCivil** ribbon tab with the framework's built-in commands (all with light/dark 32×32 PNG icons via `icon.png` / `icon.dark.png`).
 
 ## Ribbon layout
 
-Panel `PyCivil` (`PyCivil.tab/PyCivil.panel/bundle.yaml`):
+Panel `pyCivil` (`PyCivil.tab/PyCivil.panel/bundle.yaml`):
 
 | Button | Command | Purpose |
 | --- | --- | --- |
@@ -18,9 +18,9 @@ Panel `PyCivil` (`PyCivil.tab/PyCivil.panel/bundle.yaml`):
 | `About` | `PYCIVILINFO` | Version, host year detection, IronPython and .NET info |
 | `Hooks` | `PYCIVILHOOKS` | List registered event hooks |
 | `Update` | `PYCIVILUPDATE` | Check GitHub Releases for a newer version |
-| `Docs` | URL button | Open the [PyCivil GitHub repository](https://github.com/Diego-Arrieta/PyCivil) |
+| `Docs` | URL button | Open the [pyCivil GitHub repository](https://github.com/Diego-Arrieta/PyCivil) |
 
-The layout uses `---` (separator) and `>>>>>` (slide-out) markers supported by the PyCivil `bundle.yaml` parser.
+The layout uses `---` (separator) and `>>>>>` (slide-out) markers supported by the pyCivil `bundle.yaml` parser.
 
 ## Extension folder convention
 

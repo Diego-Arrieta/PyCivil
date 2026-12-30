@@ -133,7 +133,7 @@ internal static class SelectionZoomBridge
 
         if (objectIds.Count == 0)
         {
-            doc.Editor.WriteMessage("\n[PyCivil] No matching live entities found for clicked link.");
+            doc.Editor.WriteMessage("\n[pyCivil] No matching live entities found for clicked link.");
             return;
         }
 
@@ -142,7 +142,7 @@ internal static class SelectionZoomBridge
         if (link.Zoom && unionExtents is { } extents)
             ZoomToExtents(doc.Editor, extents);
 
-        doc.Editor.WriteMessage($"\n[PyCivil] Selected {objectIds.Count} object(s).");
+        doc.Editor.WriteMessage($"\n[pyCivil] Selected {objectIds.Count} object(s).");
     }
 
     private static void ZoomToExtents(Editor editor, Extents3d extents)

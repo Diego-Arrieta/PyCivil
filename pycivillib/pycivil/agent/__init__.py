@@ -1,1 +1,1 @@
-"""PyCivil in-engine MCP agent runner package."""
+"""pyCivil in-engine MCP agent runner package."""

@@ -173,7 +173,7 @@ public partial class PythonShellWindow : Window
     private void ResetButton_Click(object sender, RoutedEventArgs e)
     {
         _resetCallback?.Invoke();
-        AppendOutput("[PyCivil] REPL session reset." + Environment.NewLine);
+        AppendOutput("[pyCivil] REPL session reset." + Environment.NewLine);
         StatusTextBlock.Text = "Session reset.";
     }
 

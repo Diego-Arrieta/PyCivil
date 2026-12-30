@@ -7,7 +7,7 @@
     <Deterministic>true</Deterministic>
     <Version>0.5.0</Version>
     <Authors>Diego-Arrieta</Authors>
-    <Product>PyCivil</Product>
-    <Company>PyCivil</Company>
+    <Product>pyCivil</Product>
+    <Company>pyCivil</Company>
   </PropertyGroup>
 </Project>

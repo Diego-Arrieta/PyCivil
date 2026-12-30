@@ -1,4 +1,4 @@
-# Plan Detallado de Implementación — PyCivil
+# Plan Detallado de Implementación — pyCivil
 
 > **Estado (v0.4.0, 2026-12-30)**: Plan implementado (Fases 0–9) y ampliado con soporte multi-versión para **Autodesk Civil 3D 2025–2027** (`.NET 8` para 2025–2026 y `.NET 10` para 2027, `x64`), **IronPython 3.4.3** 100% embebido, CLI + servidor MCP, instalador MSI multi-serie y licencia MIT. Historial de entregas y checksums en [CHANGELOG.md](CHANGELOG.md).
 >
@@ -10,7 +10,7 @@
 
 ## 1. Visión General y Alcance
 
-**PyCivil** es un entorno RAD (*Rapid Application Development*) para Autodesk Civil 3D 2025–2027 que permite crear, distribuir, recargar en caliente y ejecutar herramientas de automatización en **Python (IronPython 3.4.3)** simplemente organizando carpetas y scripts `.py` con manifiestos `bundle.yaml`. Se distribuye bajo licencia [MIT](../LICENSE).
+**pyCivil** es un entorno RAD (*Rapid Application Development*) para Autodesk Civil 3D 2025–2027 que permite crear, distribuir, recargar en caliente y ejecutar herramientas de automatización en **Python (IronPython 3.4.3)** simplemente organizando carpetas y scripts `.py` con manifiestos `bundle.yaml`. Se distribuye bajo licencia [MIT](../LICENSE).
 
 ### Principios de diseño
 1. **100% embebido y autocontenido**: IronPython 3.4.3 + `IronPython.StdLib` viajan junto al plugin; no requiere instalar Python en la máquina del usuario.
@@ -21,9 +21,9 @@
 
 ---
 
-## 2. Mapeo Arquitectónico: pyRevit → PyCivil
+## 2. Mapeo Arquitectónico: pyRevit → pyCivil
 
-| Subsistema en `pyRevit` (commit `93e87ce`) | Equivalente en `PyCivil` | Notas de adaptación a Civil 3D 2025–2027 |
+| Subsistema en `pyRevit` (commit `93e87ce`) | Equivalente en `pyCivil` | Notas de adaptación a Civil 3D 2025–2027 |
 | --- | --- | --- |
 | `dev/pyRevitLoader/pyRevitExtensionParser/` (`ExtensionParser.cs`, `BundleParser.cs`, `ParsedBundle.cs`) | `src/PyCivil.Core/Extensions/` | Mismo modelo de descubrimiento de carpetas y YAML (`YamlDotNet 18.1.2`), adaptado a `min_c3d_ver`/`max_c3d_ver` y reglas de selección AutoCAD/Civil 3D. |
 | `dev/pyRevitLoader/pyRevitAssemblyBuilder/AssemblyMaker/` | **No se requiere emisión dinámica con Roslyn** | En Revit cada botón exige una clase `IExternalCommand` compilada en un DLL. En AutoCAD/Civil 3D, `RibbonButton.CommandHandler` recibe directamente un WPF `ICommand`. Esto elimina `RoslynLoadContext`/`IsolatedRoslyn` y acelera radicalmente el arranque y `PYCIVILRELOAD`. |
@@ -82,7 +82,7 @@ Civil 3D 2025–2026 (`R25.0` / `R25.1`) y Civil 3D 2027 (`R26.0`, `.NET 10`) ca
 
 ### 3.4 Persistencia del Ribbon y cambios de Workspace
 - Al arrancar Civil 3D, `ComponentManager.Ribbon` puede ser `null` durante `IExtensionApplication.Initialize()`. Suscribirse a `ComponentManager.ItemInitialized` hasta que el Ribbon exista.
-- Escuchar `Application.SystemVariableChanged` para `"WSCURRENT"` y eventos de recarga de menú CUIX: si las pestañas de PyCivil desaparecen tras cambiar de Workspace (ej. *Civil 3D* ↔ *Drafting & Annotation*), volver a inyectarlas desde el modelo cacheado en `SessionManager`.
+- Escuchar `Application.SystemVariableChanged` para `"WSCURRENT"` y eventos de recarga de menú CUIX: si las pestañas de pyCivil desaparecen tras cambiar de Workspace (ej. *Civil 3D* ↔ *Drafting & Annotation*), volver a inyectarlas desde el modelo cacheado en `SessionManager`.
 
 ### 3.5 Recarga en caliente (`PYCIVILRELOAD`)
 Una única rutina `SessionManager.Reload()` comparte el camino de arranque y recarga:
@@ -94,7 +94,7 @@ Una única rutina `SessionManager.Reload()` comparte el camino de arranque y rec
 6. Reconstruir las pestañas del Ribbon respetando directivas `layout`.
 7. Registrar los nuevos hooks de eventos.
 8. Ejecutar `startup.py` de cada extensión habilitada y `__selfinit__` de cada `.smartbutton`.
-9. Informar resumen y duración en el editor de AutoCAD (`[PyCivil] Reloaded X extensions, Y tabs, Z commands in 0.42s`).
+9. Informar resumen y duración en el editor de AutoCAD (`[pyCivil] Reloaded X extensions, Y tabs, Z commands in 0.42s`).
 
 ### 3.6 Empaquetado de `IronPython.StdLib`
 `IronPython.StdLib 3.4.3` contiene la biblioteca estándar Python 3.4 (`os`, `json`, `re`, `csv`, `math`, `datetime`, `collections`, `urllib`, etc.).
@@ -120,7 +120,7 @@ Una única rutina `SessionManager.Reload()` comparte el camino de arranque y rec
 ## 4. Estructura del Repositorio y Dependencias NuGet (v0.4.0)
 
 ```text
-PyCivil/
+pyCivil/
 ├── PyCivil.slnx
 ├── Directory.Build.props              # Version 0.4.0, x64, Nullable, ImplicitUsings
 ├── LICENSE                            # MIT
@@ -163,7 +163,7 @@ PyCivil/
 │       ├── civil/                     # 20 módulos wrapper para AutoCAD + Civil 3D 2025–2027
 │       └── coreutils/
 ├── extensions/
-│   ├── PyCivilCore.extension/         # Pestaña base PyCivil (13 herramientas)
+│   ├── PyCivilCore.extension/         # Pestaña base pyCivil (13 herramientas)
 │   └── PyCivilTools.extension/        # 4 paneles / 14 herramientas para Civil 3D
 ├── examples/
 │   ├── PyCivilExamples.extension/     # Pestaña de ejemplo
@@ -248,7 +248,7 @@ dist/PyCivil.bundle/
 - **Archivos a crear/modificar**:
   - `src/PyCivil.Core/Config/PyCivilConfig.cs`: modelo JSON serializado con `System.Text.Json` (`ExtensionDirectories`, `DisabledExtensions`, `Locale`, `LogLevel`, `DebugMode`, `ExternalEditorPath`, `Theme`, `PersistentEngine`, `ReloadOnStartup`).
   - `src/PyCivil.Core/Config/PyCivilConfigStore.cs`: `Load()`, `Save()`, manejo tolerante de JSON corrupto/ausente.
-  - `src/PyCivil.Core/Diagnostics/PyCivilLogger.cs`: niveles `Debug`, `Info`, `Warn`, `Error`, escritura a archivo diario en `%AppData%\PyCivil\logs\pycivil-YYYYMMDD.log` con rotación y callback opcional al editor de AutoCAD.
+  - `src/PyCivil.Core/Diagnostics/PyCivilLogger.cs`: niveles `Debug`, `Info`, `Warn`, `Error`, escritura a archivo diario en `%AppData%\pyCivil\logs\pycivil-YYYYMMDD.log` con rotación y callback opcional al editor de AutoCAD.
   - `src/PyCivil.Civil3D/Bootstrap/AssemblyBootstrap.cs`: `Install()`, `Uninstall()`, `Diagnostics()` basado en `AssemblyDependencyResolver` + probing local.
   - `src/PyCivil.Civil3D/Commands/PyCivilCommands.cs`: añadir `[CommandMethod("PYCIVILDEPS")]` y `[CommandMethod("PYCIVILLOGS")]`.
 - **Criterios de aceptación**:
@@ -340,7 +340,7 @@ dist/PyCivil.bundle/
 - **Criterios de aceptación (Hito MVP)**:
   - Colocar una carpeta `MiHerramienta.pushbutton/script.py` en `extensions/` y ejecutar `PYCIVILRELOAD` hace aparecer el botón en Civil 3D y lo ejecuta al hacer clic sin reiniciar.
   - `Shift+Click`, `Alt+Click` y `Ctrl+Click` funcionan correctamente.
-  - Cambiar de Workspace y volver mantiene las pestañas de PyCivil.
+  - Cambiar de Workspace y volver mantiene las pestañas de pyCivil.
   - Los PNG de iconos no quedan bloqueados por el proceso `acad.exe`.
 - **Verificación**:
   - Prueba unitaria del planificador/ordenamiento de layout.
@@ -369,7 +369,7 @@ dist/PyCivil.bundle/
 ---
 
 ### Fase 6 — Biblioteca Python `pycivillib/pycivil` y Wrapper Civil 3D (`pycivil.civil`)
-**Objetivo**: Ofrecer una API Pythonica y concisa para que escribir scripts de Civil 3D en PyCivil sea tan sencillo como usar `pyrevit.revit` en Revit.
+**Objetivo**: Ofrecer una API Pythonica y concisa para que escribir scripts de Civil 3D en pyCivil sea tan sencillo como usar `pyrevit.revit` en Revit.
 
 - **Módulos en `pycivillib/pycivil/`**:
   - `script.py`: `get_logger()`, `get_output()`, `get_config()`, `save_config()`, `get_bundle_file()`, `get_data_file()`, `get_instance_data_file()`, `get_envvar()`, `set_envvar()`, `exit()`, `open_url()`, `show_file_in_explorer()`, `clipboard_copy()`, `toggle_icon()`.

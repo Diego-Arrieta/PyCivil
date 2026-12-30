@@ -1,4 +1,4 @@
-"""Session-scoped key/value store shared across PyCivil script runs."""
+"""Session-scoped key/value store shared across pyCivil script runs."""
 
 from pycivil import get_builtin
 

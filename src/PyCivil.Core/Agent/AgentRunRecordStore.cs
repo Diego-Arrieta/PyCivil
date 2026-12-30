@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace PyCivil.Core.Agent;
 
 /// <summary>
-/// Persists and queries recorded agent runs under <c>%APPDATA%\PyCivil\agent\runs</c>
+/// Persists and queries recorded agent runs under <c>%APPDATA%\pyCivil\agent\runs</c>
 /// with atomic writes, retention pruning, and surrogate-safe UTF-8-byte-bounded paging.
 /// </summary>
 public sealed class AgentRunRecordStore

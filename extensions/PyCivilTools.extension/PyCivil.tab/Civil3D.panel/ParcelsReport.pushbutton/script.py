@@ -6,7 +6,7 @@ from pycivil.civil import parcels
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Reporte de Parcelas")
+    out.set_title("pyCivil Tools — Reporte de Parcelas")
     out.print_md("# Reporte de Parcelas")
 
     items = parcels.list_parcels()

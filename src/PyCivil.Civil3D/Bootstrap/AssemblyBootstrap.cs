@@ -4,7 +4,7 @@ using System.Runtime.Loader;
 namespace PyCivil.Civil3D.Bootstrap;
 
 /// <summary>
-/// Deterministic managed assembly resolver for PyCivil inside AutoCAD / Civil 3D 2026 (.NET 10).
+/// Deterministic managed assembly resolver for pyCivil inside AutoCAD / Civil 3D 2026 (.NET 10).
 /// Probes <see cref="AssemblyDependencyResolver"/>, the plugin directory, and <c>lib\</c> while
 /// explicitly refusing to resolve Autodesk host assemblies.
 /// </summary>
@@ -108,7 +108,7 @@ internal static class AssemblyBootstrap
             lines.Add($"Installed       : {s_installed}; hooked ALCs: {s_hookedContexts.Count}; resolves served: {s_resolveCount}");
         }
 
-        lines.Add("Loaded PyCivil & runtime assemblies:");
+        lines.Add("Loaded pyCivil & runtime assemblies:");
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()
                      .Where(a =>
                      {

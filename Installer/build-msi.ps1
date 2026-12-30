@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the per-user MSI installer for PyCivil (WiX Toolset v5).
+    Builds the per-user MSI installer for pyCivil (WiX Toolset v5).
 
 .DESCRIPTION
     1. Runs Bundle\package.bat (builds Release, stages dist\PyCivil.bundle, creates dist\PyCivil.zip),

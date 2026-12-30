@@ -24,7 +24,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace PyCivil.Civil3D.Commands;
 
 /// <summary>
-/// Built-in AutoCAD commands exposed by PyCivil.
+/// Built-in AutoCAD commands exposed by pyCivil.
 /// </summary>
 public sealed class PyCivilCommands
 {
@@ -94,7 +94,7 @@ public sealed class PyCivilCommands
             return;
         }
 
-        var prompt = new PromptStringOptions("\nEnter PyCivil command name or UniqueId: ")
+        var prompt = new PromptStringOptions("\nEnter pyCivil command name or UniqueId: ")
         {
             AllowSpaces = true,
         };
@@ -146,7 +146,7 @@ public sealed class PyCivilCommands
 
         var lines = new List<string>
         {
-            $"PyCivil v{PyCivilConstants.GetVersion()}",
+            $"pyCivil v{PyCivilConstants.GetVersion()}",
             $"Time: {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}",
         };
         lines.AddRange(AssemblyBootstrap.Diagnostics());
@@ -317,7 +317,7 @@ public sealed class PyCivilCommands
             return;
         }
 
-        PyCivilApp.OutputWindows.ShowWindow("PyCivil Output");
+        PyCivilApp.OutputWindows.ShowWindow("pyCivil Output");
     }
 
     [CommandMethod("PYCIVILHOOKS", CommandFlags.Session)]
@@ -376,7 +376,7 @@ public sealed class PyCivilCommands
         PyCivilApp.ConfigStore.Save(dialog.ResultConfig);
         PyCivilApp.RefreshConfig();
         PyCivilApp.Session.Reload(isStartup: false);
-        PyCivilApp.WriteToEditor("Settings saved and PyCivil reloaded.");
+        PyCivilApp.WriteToEditor("Settings saved and pyCivil reloaded.");
     }
 
     [CommandMethod("PYCIVILEXTMGR", CommandFlags.Session)]
@@ -437,7 +437,7 @@ public sealed class PyCivilCommands
         }
 
         PyCivilApp.Session.Reload(isStartup: false);
-        PyCivilApp.WriteToEditor("Extensions updated and PyCivil reloaded.");
+        PyCivilApp.WriteToEditor("Extensions updated and pyCivil reloaded.");
     }
 
     [CommandMethod("PYCIVILUPDATE", CommandFlags.Session)]
@@ -460,7 +460,7 @@ public sealed class PyCivilCommands
 
         string statusMsg = info.UpdateAvailable
             ? $"New version available: v{info.LatestVersion} (installed: v{info.CurrentVersion})"
-            : $"PyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).";
+            : $"pyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).";
 
         PyCivilApp.WriteToEditor(statusMsg);
         if (!PyCivilApp.IsGuiSession)
@@ -476,7 +476,7 @@ public sealed class PyCivilCommands
 
         DialogResult choice = MessageBox.Show(
             summary,
-            "PyCivil — Actualizaciones",
+            "pyCivil — Actualizaciones",
             info.UpdateAvailable ? MessageBoxButtons.YesNo : MessageBoxButtons.OK,
             MessageBoxIcon.Information);
 
@@ -500,7 +500,7 @@ public sealed class PyCivilCommands
         AgentHost? host = PyCivilApp.Agent;
         if (host is null)
         {
-            PyCivilApp.WriteToEditor("PyCivil agent host is not running (disabled or headless session).");
+            PyCivilApp.WriteToEditor("pyCivil agent host is not running (disabled or headless session).");
             return;
         }
 
@@ -596,7 +596,7 @@ public sealed class PyCivilCommands
 
         using var dialog = new OpenFileDialog
         {
-            Title = "Select Python script to execute in PyCivil",
+            Title = "Select Python script to execute in pyCivil",
             Filter = "Python scripts (*.py)|*.py|All files (*.*)|*.*",
             CheckFileExists = true,
         };

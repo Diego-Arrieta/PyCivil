@@ -5,7 +5,7 @@ using Markdig;
 namespace PyCivil.UI.Output;
 
 /// <summary>
-/// Thread-safe HTML/Markdown document buffer backing the PyCivil output console (including page history).
+/// Thread-safe HTML/Markdown document buffer backing the pyCivil output console (including page history).
 /// </summary>
 public sealed class OutputDocumentBuilder
 {
@@ -235,7 +235,7 @@ public sealed class OutputDocumentBuilder
     {
         string body = GetBodyHtml();
         string css = OutputTheme.GetStylesheet(darkTheme);
-        string safeTitle = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(title) ? "PyCivil Output" : title);
+        string safeTitle = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(title) ? "pyCivil Output" : title);
 
         return $$"""
             <!DOCTYPE html>

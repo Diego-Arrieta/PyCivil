@@ -2,7 +2,7 @@ title:
   en_us: GitHub
   es_es: GitHub
 tooltip:
-  en_us: Opens the PyCivil repository on GitHub.
-  es_es: Abre el repositorio de PyCivil en GitHub.
+  en_us: Opens the pyCivil repository on GitHub.
+  es_es: Abre el repositorio de pyCivil en GitHub.
 hyperlink: https://github.com/Diego-Arrieta/PyCivil
 context: zero-doc

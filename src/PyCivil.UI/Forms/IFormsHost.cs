@@ -26,7 +26,7 @@ public interface IFormsHost
     /// <summary>Shows a modal alert dialog and returns <c>"ok"</c>, <c>"yes"</c>, <c>"no"</c>, or <c>"cancel"</c>.</summary>
     string Alert(
         string message,
-        string title = "PyCivil",
+        string title = "pyCivil",
         string? subMessage = null,
         bool ok = true,
         bool cancel = false,
@@ -34,7 +34,7 @@ public interface IFormsHost
         bool no = false);
 
     /// <summary>Prompts for a string value.</summary>
-    string? AskForString(string defaultValue = "", string prompt = "", string title = "PyCivil");
+    string? AskForString(string defaultValue = "", string prompt = "", string title = "pyCivil");
 
     /// <summary>Prompts for a numeric value using a slider.</summary>
     double? AskForNumberSlider(
@@ -43,7 +43,7 @@ public interface IFormsHost
         double max = 100,
         double interval = 1,
         string prompt = "",
-        string title = "PyCivil");
+        string title = "pyCivil");
 
     /// <summary>Shows a searchable single- or multi-select list dialog.</summary>
     IReadOnlyList<SelectListItem>? SelectFromList(
@@ -58,7 +58,7 @@ public interface IFormsHost
     string? CommandSwitch(
         IEnumerable<string> options,
         string message = "Seleccionar opción",
-        string title = "PyCivil");
+        string title = "pyCivil");
 
     /// <summary>Opens a file picker dialog.</summary>
     IReadOnlyList<string>? PickFiles(
@@ -81,7 +81,7 @@ public interface IFormsHost
     IProgressBarHandle CreateProgressBar(string title = "Procesando...", bool cancellable = true);
 
     /// <summary>Shows a non-intrusive toast notification.</summary>
-    void ShowToast(string message, string title = "PyCivil", double durationSeconds = 4.0);
+    void ShowToast(string message, string title = "pyCivil", double durationSeconds = 4.0);
 
     /// <summary>Parses a XAML file or literal string into a WPF object tree.</summary>
     object LoadXaml(string xamlSource, bool isLiteralString = false);

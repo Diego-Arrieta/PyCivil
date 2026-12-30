@@ -1,4 +1,4 @@
-"""Core script utilities for PyCivil scripts (pyRevit-style API)."""
+"""Core script utilities for pyCivil scripts (pyRevit-style API)."""
 
 import csv
 import json
@@ -39,7 +39,7 @@ def save_config():
 
 
 def get_data_file(file_id, file_ext="json"):
-    """Returns a persistent data file path scoped to the PyCivil data directory."""
+    """Returns a persistent data file path scoped to the pyCivil data directory."""
     cmd = get_command_name() or "script"
     return _appdata.get_data_file("{0}_{1}".format(cmd, file_id), file_ext=file_ext)
 
@@ -55,7 +55,7 @@ def set_envvar(name, value):
 
 
 def get_pycivil_version():
-    """Returns the running PyCivil version string."""
+    """Returns the running pyCivil version string."""
     return get_builtin("__pycivil_version__", VERSION)
 
 

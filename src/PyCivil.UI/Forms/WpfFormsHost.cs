@@ -22,7 +22,7 @@ public sealed class HeadlessFormsHost : IFormsHost
     /// <inheritdoc />
     public string Alert(
         string message,
-        string title = "PyCivil",
+        string title = "pyCivil",
         string? subMessage = null,
         bool ok = true,
         bool cancel = false,
@@ -34,7 +34,7 @@ public sealed class HeadlessFormsHost : IFormsHost
     }
 
     /// <inheritdoc />
-    public string? AskForString(string defaultValue = "", string prompt = "", string title = "PyCivil") => defaultValue;
+    public string? AskForString(string defaultValue = "", string prompt = "", string title = "pyCivil") => defaultValue;
 
     /// <inheritdoc />
     public double? AskForNumberSlider(
@@ -43,7 +43,7 @@ public sealed class HeadlessFormsHost : IFormsHost
         double max = 100,
         double interval = 1,
         string prompt = "",
-        string title = "PyCivil") => defaultValue;
+        string title = "pyCivil") => defaultValue;
 
     /// <inheritdoc />
     public IReadOnlyList<SelectListItem>? SelectFromList(
@@ -58,7 +58,7 @@ public sealed class HeadlessFormsHost : IFormsHost
     public string? CommandSwitch(
         IEnumerable<string> options,
         string message = "Seleccionar opción",
-        string title = "PyCivil") => null;
+        string title = "pyCivil") => null;
 
     /// <inheritdoc />
     public IReadOnlyList<string>? PickFiles(
@@ -82,7 +82,7 @@ public sealed class HeadlessFormsHost : IFormsHost
         new NoOpProgressBar();
 
     /// <inheritdoc />
-    public void ShowToast(string message, string title = "PyCivil", double durationSeconds = 4.0) =>
+    public void ShowToast(string message, string title = "pyCivil", double durationSeconds = 4.0) =>
         _messageSink?.Invoke($"[TOAST:{title}] {message}");
 
     /// <inheritdoc />
@@ -152,7 +152,7 @@ public sealed class WpfFormsHost : IFormsHost
     /// <inheritdoc />
     public string Alert(
         string message,
-        string title = "PyCivil",
+        string title = "pyCivil",
         string? subMessage = null,
         bool ok = true,
         bool cancel = false,
@@ -161,7 +161,7 @@ public sealed class WpfFormsHost : IFormsHost
         AlertDialog.Show(message, title, subMessage, ok, cancel, yes, no, IsDark, Owner);
 
     /// <inheritdoc />
-    public string? AskForString(string defaultValue = "", string prompt = "", string title = "PyCivil") =>
+    public string? AskForString(string defaultValue = "", string prompt = "", string title = "pyCivil") =>
         TextInputDialog.AskForString(defaultValue, prompt, title, IsDark, Owner);
 
     /// <inheritdoc />
@@ -171,7 +171,7 @@ public sealed class WpfFormsHost : IFormsHost
         double max = 100,
         double interval = 1,
         string prompt = "",
-        string title = "PyCivil") =>
+        string title = "pyCivil") =>
         TextInputDialog.AskForNumberSlider(defaultValue, min, max, interval, prompt, title, IsDark, Owner);
 
     /// <inheritdoc />
@@ -188,7 +188,7 @@ public sealed class WpfFormsHost : IFormsHost
     public string? CommandSwitch(
         IEnumerable<string> options,
         string message = "Seleccionar opción",
-        string title = "PyCivil") =>
+        string title = "pyCivil") =>
         CommandSwitchDialog.Show(options, message, title, IsDark, Owner);
 
     /// <inheritdoc />
@@ -247,7 +247,7 @@ public sealed class WpfFormsHost : IFormsHost
         new ProgressBarWindow(title, cancellable, IsDark, Owner);
 
     /// <inheritdoc />
-    public void ShowToast(string message, string title = "PyCivil", double durationSeconds = 4.0) =>
+    public void ShowToast(string message, string title = "pyCivil", double durationSeconds = 4.0) =>
         ToastWindow.Show(message, title, durationSeconds, IsDark);
 
     /// <inheritdoc />

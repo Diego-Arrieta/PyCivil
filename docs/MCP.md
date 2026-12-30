@@ -1,6 +1,6 @@
-# Guía de conexión MCP — PyCivil (Civil 3D 2025–2027)
+# Guía de conexión MCP — pyCivil (Civil 3D 2025–2027)
 
-PyCivil expone un servidor **MCP** (Model Context Protocol) sobre `stdio` con una arquitectura de **dos procesos** inspirada en pyRevit:
+pyCivil expone un servidor **MCP** (Model Context Protocol) sobre `stdio` con una arquitectura de **dos procesos** inspirada en pyRevit:
 
 ```text
 Antigravity / OpenCode / Claude Code / Codex / Cursor / VS Code / Copilot
@@ -24,7 +24,7 @@ El Named Pipe usa DACL restringido al usuario actual de Windows, deniega logons 
 
 ## 1. Requisitos previos
 
-1. **Publicar `pycivil.exe`** (ruta recomendada: `%LOCALAPPDATA%\PyCivil\bin\pycivil.exe`):
+1. **Publicar `pycivil.exe`** (ruta recomendada: `%LOCALAPPDATA%\pyCivil\bin\pycivil.exe`):
 
    - **Opción A (publica el CLI + instala el plugin de Antigravity):**
      ```powershell
@@ -32,12 +32,12 @@ El Named Pipe usa DACL restringido al usuario actual de Windows, deniega logons 
      ```
    - **Opción B (solo publicar el CLI):**
      ```powershell
-     dotnet publish src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -o "$env:LOCALAPPDATA\PyCivil\bin"
+     dotnet publish src\PyCivil.CLI\PyCivil.CLI.csproj -c Release -o "$env:LOCALAPPDATA\pyCivil\bin"
      ```
 
-   En los ejemplos JSON/TOML de abajo, reemplaza `C:\Users\<TU_USUARIO>\AppData\Local\PyCivil\bin\pycivil.exe` por la ruta real en tu equipo (en JSON recuerda duplicar las barras invertidas: `\\`). Si `pycivil.exe` ya está en tu `PATH`, puedes usar `"pycivil"` directamente.
+   En los ejemplos JSON/TOML de abajo, reemplaza `C:\Users\<TU_USUARIO>\AppData\Local\pyCivil\bin\pycivil.exe` por la ruta real en tu equipo (en JSON recuerda duplicar las barras invertidas: `\\`). Si `pycivil.exe` ya está en tu `PATH`, puedes usar `"pycivil"` directamente.
 
-2. **Abrir Civil 3D (modo GUI)** con PyCivil cargado y al menos un dibujo `.dwg` abierto.
+2. **Abrir Civil 3D (modo GUI)** con pyCivil cargado y al menos un dibujo `.dwg` abierto.
    > `AgentHost` no se inicia en ejecuciones *headless* (`accoreconsole.exe`).
 
 3. **Verificar que el host responde:**
@@ -73,7 +73,7 @@ Este script publica `pycivil.exe`, actualiza el `PATH` de usuario e instala el p
 {
   "mcpServers": {
     "pycivil": {
-      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
       "args": ["mcp"]
     }
   }
@@ -97,7 +97,7 @@ OpenCode lee `opencode.json` (o `opencode.jsonc`) bajo la clave `"mcp"` con `"ty
     "pycivil": {
       "type": "local",
       "command": [
-        "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+        "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
         "mcp"
       ],
       "enabled": true
@@ -114,10 +114,10 @@ OpenCode lee `opencode.json` (o `opencode.jsonc`) bajo la clave `"mcp"` con `"ty
 
 ```powershell
 # Ámbito usuario
-claude mcp add --scope user pycivil -- "$env:LOCALAPPDATA\PyCivil\bin\pycivil.exe" mcp
+claude mcp add --scope user pycivil -- "$env:LOCALAPPDATA\pyCivil\bin\pycivil.exe" mcp
 
 # Ámbito proyecto (.mcp.json)
-claude mcp add --scope project pycivil -- "$env:LOCALAPPDATA\PyCivil\bin\pycivil.exe" mcp
+claude mcp add --scope project pycivil -- "$env:LOCALAPPDATA\pyCivil\bin\pycivil.exe" mcp
 ```
 
 **Manual** (`%USERPROFILE%\.claude.json` o `.mcp.json` en la raíz del proyecto):
@@ -127,7 +127,7 @@ claude mcp add --scope project pycivil -- "$env:LOCALAPPDATA\PyCivil\bin\pycivil
   "mcpServers": {
     "pycivil": {
       "type": "stdio",
-      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
       "args": ["mcp"]
     }
   }
@@ -145,14 +145,14 @@ Codex y la app de escritorio de ChatGPT comparten `%USERPROFILE%\.codex\config.t
 **Por CLI:**
 
 ```powershell
-codex mcp add pycivil -- "$env:LOCALAPPDATA\PyCivil\bin\pycivil.exe" mcp
+codex mcp add pycivil -- "$env:LOCALAPPDATA\pyCivil\bin\pycivil.exe" mcp
 ```
 
 **Manual** (`%USERPROFILE%\.codex\config.toml`):
 
 ```toml
 [mcp_servers.pycivil]
-command = 'C:\Users\<TU_USUARIO>\AppData\Local\PyCivil\bin\pycivil.exe'
+command = 'C:\Users\<TU_USUARIO>\AppData\Local\pyCivil\bin\pycivil.exe'
 args = ["mcp"]
 tool_timeout_sec = 3600
 ```
@@ -170,7 +170,7 @@ tool_timeout_sec = 3600
 {
   "mcpServers": {
     "pycivil": {
-      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
       "args": ["mcp"]
     }
   }
@@ -191,7 +191,7 @@ VS Code usa la clave `"servers"` (no `"mcpServers"`):
   "servers": {
     "pycivil": {
       "type": "stdio",
-      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
       "args": ["mcp"]
     }
   }
@@ -210,7 +210,7 @@ VS Code usa la clave `"servers"` (no `"mcpServers"`):
   "mcpServers": {
     "pycivil": {
       "type": "local",
-      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\PyCivil\\bin\\pycivil.exe",
+      "command": "C:\\Users\\<TU_USUARIO>\\AppData\\Local\\pyCivil\\bin\\pycivil.exe",
       "args": ["mcp"],
       "tools": ["*"],
       "timeout": 3600000
@@ -272,7 +272,7 @@ pycivil agent config reckless <on|off>
 
 ## 5. Solución de problemas
 
-- **`no_civil_instance`**: verifica que Civil 3D esté abierto en modo GUI, que `PyCivil.bundle` esté cargado (`PYCIVILINFO`) y que el agente esté habilitado (`pycivil agent config` → `enabled : True`). Revisa `%APPDATA%\PyCivil\agent\instances\`.
+- **`no_civil_instance`**: verifica que Civil 3D esté abierto en modo GUI, que `PyCivil.bundle` esté cargado (`PYCIVILINFO`) y que el agente esté habilitado (`pycivil agent config` → `enabled : True`). Revisa `%APPDATA%\pyCivil\agent\instances\`.
 - **`session_inactive` / `document_not_in_session`**: ejecuta `PYCIVILAGENT` → `Start` en Civil 3D (o pide al agente llamar `request_session` y acepta el prompt).
 - **`civil_busy`**: Civil 3D está ejecutando un comando activo o tiene un diálogo modal abierto. Cierra el diálogo o cancela el comando y reintenta.
 - **Timeouts en `run_modify`**: bajo `policy=ask`, el cliente MCP espera tu respuesta en Civil 3D. Ajusta el timeout del harness (`tool_timeout_sec` en Codex, `timeout` en Copilot, `MCP_TOOL_TIMEOUT` en Claude Code) o usa `dry_run=true` antes de confirmar.

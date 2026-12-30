@@ -1,4 +1,4 @@
-"""Runs PyCivil's default preflight QA/QC checks and renders an HTML scorecard."""
+"""Runs pyCivil's default preflight QA/QC checks and renders an HTML scorecard."""
 
 from pycivil import preflight
 
@@ -6,7 +6,7 @@ from pycivil import preflight
 def main():
     runner = preflight.PreflightRunner(preflight.get_default_checks())
     report = runner.run()
-    report.render_html(title="PyCivil Tools — Preflight QA/QC")
+    report.render_html(title="pyCivil Tools — Preflight QA/QC")
 
 
 if __name__ == "__main__":

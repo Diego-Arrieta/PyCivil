@@ -1,6 +1,6 @@
-# PyCivil Bundle & Deployment
+# pyCivil Bundle & Deployment
 
-Scripts for packaging and deploying **PyCivil** to **Autodesk Civil 3D 2025–2027**.
+Scripts for packaging and deploying **pyCivil** to **Autodesk Civil 3D 2025–2027**.
 
 The bundle is multi-version: it ships `Contents/R25/` (`net8.0-windows`, Civil 3D 2025–2026), `Contents/R26/` (`net10.0-windows`, Civil 3D 2027) and a single shared copy of `Contents/lib/ironpython-stdlib.zip`, `Contents/pycivillib/` and `Contents/extensions/`. `PackageContents.xml` declares both series (`R25.0–R25.1` and `R26.0`) so the same install serves all three releases.
 

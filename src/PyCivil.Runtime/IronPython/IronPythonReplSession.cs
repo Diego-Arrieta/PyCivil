@@ -22,7 +22,7 @@ public sealed record ReplExecutionResult(
     TimeSpan Elapsed);
 
 /// <summary>
-/// Persistent interactive IronPython 3.4.3 REPL session for PyCivil's Python Shell.
+/// Persistent interactive IronPython 3.4.3 REPL session for pyCivil's Python Shell.
 /// </summary>
 public sealed class IronPythonReplSession : IDisposable
 {

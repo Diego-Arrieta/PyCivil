@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>PyCivil.Civil3D</RootNamespace>
     <AssemblyName>PyCivil.Civil3D</AssemblyName>
-    <AssemblyTitle>PyCivil for Civil 3D 2025-2027</AssemblyTitle>
+    <AssemblyTitle>pyCivil for Civil 3D 2025-2027</AssemblyTitle>
     <Description>pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2025-2027.</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <GenerateDependencyFile>true</GenerateDependencyFile>

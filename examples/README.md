@@ -1,10 +1,10 @@
-# Ejemplos de PyCivil
+# Ejemplos de pyCivil
 
-Esta carpeta contiene scripts listos para probar con **PyCivil** en **Autodesk Civil 3D 2025–2027** (IronPython 3.4.3, series `R25` y `R26`).
+Esta carpeta contiene scripts listos para probar con **pyCivil** en **Autodesk Civil 3D 2025–2027** (IronPython 3.4.3, series `R25` y `R26`).
 
 ## 1. Scripts individuales (`examples/scripts/`)
 
-Puedes ejecutar cualquiera usando el botón **Ejecutar Script** en la pestaña **PyCivil** o el comando `PYCIVILRUNFILE`:
+Puedes ejecutar cualquiera usando el botón **Ejecutar Script** en la pestaña **pyCivil** o el comando `PYCIVILRUNFILE`:
 
 | Script | Qué hace |
 | --- | --- |
@@ -33,15 +33,15 @@ Muestra cómo construir una pestaña completa estilo **pyRevit** con:
 ### Cómo cargarla en Civil 3D 2025–2027
 
 **Opción A (recomendada, sin copiar archivos):**
-1. En la pestaña **PyCivil**, haz clic en **Configuración** (`PYCIVILCONFIG`).
-2. Agrega la ruta `C:\Users\arcadian\source\repos\PyCivil\examples` en `"ExtensionDirectories"`:
+1. En la pestaña **pyCivil**, haz clic en **Configuración** (`PYCIVILCONFIG`).
+2. Agrega la ruta `C:\Users\arcadian\source\repos\pyCivil\examples` en `"ExtensionDirectories"`:
    ```json
    "ExtensionDirectories": [
-     "C:\\Users\\arcadian\\source\\repos\\PyCivil\\examples"
+     "C:\\Users\\arcadian\\source\\repos\\pyCivil\\examples"
    ]
    ```
 3. Guarda el archivo y haz clic en **Recargar** (`PYCIVILRELOAD`). Aparecerá la pestaña **Ejemplos**.
 
 **Opción B (copiar):**
-1. Copia la carpeta `examples\PyCivilExamples.extension` dentro de `%AppData%\PyCivil\extensions\`.
+1. Copia la carpeta `examples\PyCivilExamples.extension` dentro de `%AppData%\pyCivil\extensions\`.
 2. Haz clic en **Recargar** (`PYCIVILRELOAD`).

@@ -13,7 +13,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace PyCivil.Civil3D.Session;
 
 /// <summary>
-/// Manages PyCivil's live extension session, ribbon lifecycle, workspace persistence, and hot-reload.
+/// Manages pyCivil's live extension session, ribbon lifecycle, workspace persistence, and hot-reload.
 /// </summary>
 internal sealed class SessionManager
 {
@@ -511,7 +511,7 @@ internal sealed class SessionManager
         }
         catch (Exception ex)
         {
-            PyCivilLog.Warn("Ribbon", $"Could not restore PyCivil tabs after '{e.Name}' changed.", ex);
+            PyCivilLog.Warn("Ribbon", $"Could not restore pyCivil tabs after '{e.Name}' changed.", ex);
         }
     }
 }

@@ -6,7 +6,7 @@ from pycivil.civil import pressure_pipes
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Redes a Presión")
+    out.set_title("pyCivil Tools — Redes a Presión")
     out.print_md("# Redes de Tuberías a Presión")
 
     nets = pressure_pipes.list_pressure_networks()

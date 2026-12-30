@@ -6,7 +6,7 @@ using PyCivil.UI.Forms;
 namespace PyCivil.UI.Tools;
 
 /// <summary>
-/// Represents an executable PyCivil command shown inside <see cref="CommandPaletteDialog"/>.
+/// Represents an executable pyCivil command shown inside <see cref="CommandPaletteDialog"/>.
 /// </summary>
 public sealed class CommandPaletteItem
 {
@@ -120,7 +120,7 @@ public sealed class CommandPaletteItem
 }
 
 /// <summary>
-/// Spotlight-style modal command palette for quickly discovering and executing PyCivil commands.
+/// Spotlight-style modal command palette for quickly discovering and executing pyCivil commands.
 /// </summary>
 public partial class CommandPaletteDialog : Window
 {

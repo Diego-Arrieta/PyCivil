@@ -2,8 +2,8 @@ title:
   en_us: Reload
   es_es: Recargar
 tooltip:
-  en_us: Hot-reloads extensions, clears the IronPython cache, and rebuilds the PyCivil ribbon without restarting Civil 3D.
-  es_es: Recarga en caliente las extensiones, limpia la caché de IronPython y reconstruye el ribbon de PyCivil sin reiniciar Civil 3D.
+  en_us: Hot-reloads extensions, clears the IronPython cache, and rebuilds the pyCivil ribbon without restarting Civil 3D.
+  es_es: Recarga en caliente las extensiones, limpia la caché de IronPython y reconstruye el ribbon de pyCivil sin reiniciar Civil 3D.
 author: Diego-Arrieta
 command: PYCIVILRELOAD
 context: zero-doc

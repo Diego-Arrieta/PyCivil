@@ -3,12 +3,12 @@ using System.Reflection;
 namespace PyCivil.Core;
 
 /// <summary>
-/// Shared constants and metadata for PyCivil.
+/// Shared constants and metadata for pyCivil.
 /// </summary>
 public static class PyCivilConstants
 {
     /// <summary>Product display name.</summary>
-    public const string ProductName = "PyCivil";
+    public const string ProductName = "pyCivil";
 
     /// <summary>Target Autodesk host application range.</summary>
     public const string TargetHost = HostVersionInfo.SupportedHostRange;

@@ -8,7 +8,7 @@ namespace PyCivil.Core;
 /// <param name="DirectoryPath">Installation root folder.</param>
 /// <param name="AcadExePath">Expected path to <c>acad.exe</c>.</param>
 /// <param name="AcCoreConsolePath">Expected path to <c>accoreconsole.exe</c>.</param>
-/// <param name="BundleSubfolder">Matching PyCivil bundle subfolder (<c>R25</c> or <c>R26</c>).</param>
+/// <param name="BundleSubfolder">Matching pyCivil bundle subfolder (<c>R25</c> or <c>R26</c>).</param>
 public sealed record HostInstallation(
     int Year,
     string Series,

@@ -2,7 +2,7 @@ title:
   en_us: Settings
   es_es: Configuración
 tooltip:
-  en_us: Opens PyCivil configuration dialog.
-  es_es: Abre el diálogo de configuración de PyCivil.
+  en_us: Opens pyCivil configuration dialog.
+  es_es: Abre el diálogo de configuración de pyCivil.
 command: PYCIVILSETTINGS
 context: zero-doc

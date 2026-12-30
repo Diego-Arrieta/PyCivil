@@ -1,6 +1,6 @@
-# Historial de Versiones — PyCivil
+# Historial de Versiones — pyCivil
 
-Todos los cambios notables de **PyCivil** se documentan en este archivo. Las notas completas y los artefactos descargables de cada versión están publicados en [GitHub Releases](https://github.com/Diego-Arrieta/PyCivil/releases).
+Todos los cambios notables de **pyCivil** se documentan en este archivo. Las notas completas y los artefactos descargables de cada versión están publicados en [GitHub Releases](https://github.com/Diego-Arrieta/PyCivil/releases).
 
 | Versión | Fecha (UTC) | Host compatible | Runtime | Release |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Todos los cambios notables de **PyCivil** se documentan en este archivo. Las not
 
 ## v0.5.0 — 2026-12-30 — Live Civil 3D MCP & Agent Host
 
-**PyCivil v0.5.0** adapta la arquitectura MCP de **dos procesos** de pyRevit para interactuar con sesiones abiertas de **Autodesk Civil 3D 2025–2027** de forma segura y controlada.
+**pyCivil v0.5.0** adapta la arquitectura MCP de **dos procesos** de pyRevit para interactuar con sesiones abiertas de **Autodesk Civil 3D 2025–2027** de forma segura y controlada.
 
 ### Añadido
 - **Arquitectura MCP de dos procesos (`pycivil mcp` ↔ Named Pipe ↔ `AgentHost`)**:
@@ -27,7 +27,7 @@ Todos los cambios notables de **PyCivil** se documentan en este archivo. Las not
 
 ### Cambiado
 - **Reemplazo del catálogo MCP anterior**: los 6 tools CLI/headless previos se sustituyen por las 9 herramientas en vivo sobre Named Pipe.
-- **Pestaña `PyCivil` unificada**: los paneles de `PyCivilTools.extension` (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) se integran en la misma pestaña `PyCivil.tab` junto al núcleo.
+- **Pestaña `pyCivil` unificada**: los paneles de `PyCivilTools.extension` (`QA_QC`, `Datos`, `Civil3D`, `Seleccion`) se integran en la misma pestaña `PyCivil.tab` junto al núcleo.
 - **Compatibilidad Windows PowerShell 5.1**: `Installer/build-msi.ps1` reemplaza `Path.GetRelativePath` por slicing compatible con PowerShell 5.1 y 7+.
 - Plugin de Antigravity (`integrations/agy-plugin/pycivil-cli/`) actualizado para reflejar el nuevo flujo MCP en vivo.
 
@@ -53,7 +53,7 @@ CD9BEDD9AB97E420100ED7FDC0DCD586BE65F798D815A5EB7B5C75A2B41CF21C  PyCivil.zip
 
 ## v0.4.0 — 2026-12-30 — Autodesk Civil 3D 2025–2027
 
-**PyCivil** pasa a ser público bajo **licencia MIT** e incorpora compatibilidad multi-versión real para **Autodesk Civil 3D 2025, 2026 y 2027** en un único instalador MSI.
+**pyCivil** pasa a ser público bajo **licencia MIT** e incorpora compatibilidad multi-versión real para **Autodesk Civil 3D 2025, 2026 y 2027** en un único instalador MSI.
 
 ### Añadido
 - **Compatibilidad multi-versión (Civil 3D 2025–2027)**:
@@ -62,7 +62,7 @@ CD9BEDD9AB97E420100ED7FDC0DCD586BE65F798D815A5EB7B5C75A2B41CF21C  PyCivil.zip
   - `HostVersionInfo` (`PyCivil.Core`) detecta el año real desde `AcadApp.Version`, resuelve serie/subcarpeta del bundle y localiza instalaciones `AutoCAD 2025–2027`.
 - **Bundle multi-serie**: `Contents/R25/` y `Contents/R26/` con recursos compartidos una sola vez en `Contents/lib/ironpython-stdlib.zip`, `Contents/pycivillib/` y `Contents/extensions/`.
 - **Servidor MCP stdio (`pycivil mcp`)**: servidor JSON-RPC 2.0 sin dependencias externas con las herramientas `pycivil_env`, `pycivil_doctor`, `pycivil_extensions_list`, `pycivil_extensions_manage`, `pycivil_run_script` (con `year` opcional) y `pycivil_check_update`.
-- **Plugin de Antigravity (`agy`)**: `integrations/agy-plugin/pycivil-cli/` (`plugin.json`, `mcp_config.json`, skill `pycivil-cli`) e instalador `tools/install-agy-plugin.ps1` (publica el CLI en `%LOCALAPPDATA%\PyCivil\bin`, actualiza `PATH` e instala el plugin).
+- **Plugin de Antigravity (`agy`)**: `integrations/agy-plugin/pycivil-cli/` (`plugin.json`, `mcp_config.json`, skill `pycivil-cli`) e instalador `tools/install-agy-plugin.ps1` (publica el CLI en `%LOCALAPPDATA%\pyCivil\bin`, actualiza `PATH` e instala el plugin).
 - **Licencia MIT**: archivo `LICENSE` en la raíz y sección *License & Credits* en `README.md`.
 - **Documentación**: `docs/CHANGELOG.md`, matriz de compatibilidad en `README.md` y plan de implementación actualizado a v0.4.0.
 

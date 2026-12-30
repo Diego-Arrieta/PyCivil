@@ -3,7 +3,7 @@ using System.Web;
 namespace PyCivil.UI.Output;
 
 /// <summary>
-/// Actions recognized by PyCivil's interactive output console links.
+/// Actions recognized by pyCivil's interactive output console links.
 /// </summary>
 public enum OutputLinkAction
 {
@@ -21,7 +21,7 @@ public enum OutputLinkAction
 }
 
 /// <summary>
-/// Parsed representation of a clicked link inside the PyCivil output console.
+/// Parsed representation of a clicked link inside the pyCivil output console.
 /// </summary>
 public sealed record OutputLinkUri
 {

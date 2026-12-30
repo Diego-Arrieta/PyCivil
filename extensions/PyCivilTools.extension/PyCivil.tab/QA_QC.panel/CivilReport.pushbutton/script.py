@@ -6,7 +6,7 @@ from pycivil.civil import alignments, corridors, pipe_networks, profiles, surfac
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Reporte Civil 3D")
+    out.set_title("pyCivil Tools — Reporte Civil 3D")
     out.print_md("# Reporte de Objetos Civil 3D")
 
     surfs = surfaces.list_surfaces()

@@ -81,7 +81,7 @@ public sealed class AgentPipeServer : IDisposable
         _thread = new Thread(Listen)
         {
             IsBackground = true,
-            Name = "PyCivil Agent Pipe",
+            Name = "pyCivil Agent Pipe",
         };
         _thread.Start();
     }
@@ -183,7 +183,7 @@ public sealed class AgentPipeServer : IDisposable
         new Thread(() => ServeAndClose(pipe))
         {
             IsBackground = true,
-            Name = "PyCivil Agent Pipe Connection",
+            Name = "pyCivil Agent Pipe Connection",
         }.Start();
     }
 

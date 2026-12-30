@@ -84,7 +84,7 @@ public partial class SettingsDialog : Window
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Seleccionar carpeta de extensiones PyCivil",
+            Title = "Seleccionar carpeta de extensiones pyCivil",
         };
         if (dialog.ShowDialog(this) == true &&
             !string.IsNullOrWhiteSpace(dialog.FolderName) &&

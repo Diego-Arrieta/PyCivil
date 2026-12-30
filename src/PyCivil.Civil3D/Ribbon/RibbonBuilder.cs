@@ -74,7 +74,7 @@ internal sealed class RibbonBuilder
         }
         catch (Exception ex)
         {
-            PyCivilLog.Warn("Ribbon", "Could not remove PyCivil ribbon tabs.", ex);
+            PyCivilLog.Warn("Ribbon", "Could not remove pyCivil ribbon tabs.", ex);
         }
     }
 
@@ -122,7 +122,7 @@ internal sealed class RibbonBuilder
             }
         }
 
-        PyCivilLog.Info("Ribbon", $"Installed {_ownedTabIds.Count} PyCivil ribbon tab(s).");
+        PyCivilLog.Info("Ribbon", $"Installed {_ownedTabIds.Count} pyCivil ribbon tab(s).");
         return true;
     }
 

@@ -2,7 +2,7 @@ title:
   en_us: Search
   es_es: Buscar
 tooltip:
-  en_us: Opens the quick command palette to search and run any PyCivil tool.
-  es_es: Abre la paleta rápida para buscar y ejecutar cualquier comando de PyCivil.
+  en_us: Opens the quick command palette to search and run any pyCivil tool.
+  es_es: Abre la paleta rápida para buscar y ejecutar cualquier comando de pyCivil.
 command: PYCIVILSEARCH
 context: zero-doc

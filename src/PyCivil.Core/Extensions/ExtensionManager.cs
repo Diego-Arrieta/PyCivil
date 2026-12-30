@@ -3,7 +3,7 @@ using PyCivil.Core.Config;
 namespace PyCivil.Core.Extensions;
 
 /// <summary>
-/// Discovers, filters, and merges PyCivil extensions across one or more root directories.
+/// Discovers, filters, and merges pyCivil extensions across one or more root directories.
 /// </summary>
 public static class ExtensionManager
 {

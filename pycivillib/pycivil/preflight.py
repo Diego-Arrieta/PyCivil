@@ -1,4 +1,4 @@
-"""QA/QC Preflight framework for PyCivil drawings (IronPython 3.4.3 compatible)."""
+"""QA/QC Preflight framework for pyCivil drawings (IronPython 3.4.3 compatible)."""
 
 from pycivil import get_builtin
 from pycivil import output as _output
@@ -99,7 +99,7 @@ class PreflightReport(object):
             "findings": [f.to_dict() for f in self.findings],
         }
 
-    def render_html(self, out=None, title="PyCivil — Preflight QA/QC"):
+    def render_html(self, out=None, title="pyCivil — Preflight QA/QC"):
         console = out if out is not None else _output.get_output()
         console.set_title(title)
         console.print_md("# {0}".format(title))

@@ -20,7 +20,7 @@ public sealed record ExtensionParseOptions
 }
 
 /// <summary>
-/// Parses <c>*.extension</c> and <c>*.lib</c> folder trees into structured PyCivil models.
+/// Parses <c>*.extension</c> and <c>*.lib</c> folder trees into structured pyCivil models.
 /// </summary>
 public static partial class ExtensionParser
 {

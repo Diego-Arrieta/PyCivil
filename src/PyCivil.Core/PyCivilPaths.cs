@@ -1,14 +1,14 @@
 namespace PyCivil.Core;
 
 /// <summary>
-/// Resolves standard runtime directories and configuration paths for PyCivil.
+/// Resolves standard runtime directories and configuration paths for pyCivil.
 /// </summary>
 public sealed class PyCivilPaths
 {
     /// <summary>
     /// Initializes a new instance of <see cref="PyCivilPaths"/> anchored at the specified root directory.
     /// </summary>
-    /// <param name="installRoot">Optional root directory. Defaults to <c>%AppData%\PyCivil</c>.</param>
+    /// <param name="installRoot">Optional root directory. Defaults to <c>%AppData%\pyCivil</c>.</param>
     public PyCivilPaths(string? installRoot = null)
     {
         string root = string.IsNullOrWhiteSpace(installRoot)
@@ -27,7 +27,7 @@ public sealed class PyCivilPaths
         AgentRunsDirectory = Path.Combine(AgentDirectory, "runs");
     }
 
-    /// <summary>Root directory for PyCivil user data.</summary>
+    /// <summary>Root directory for pyCivil user data.</summary>
     public string UserDataDirectory { get; }
 
     /// <summary>Directory containing user-installed <c>*.extension</c> folders.</summary>
@@ -39,7 +39,7 @@ public sealed class PyCivilPaths
     /// <summary>Directory used for caches and compiled artifacts.</summary>
     public string CacheDirectory { get; }
 
-    /// <summary>Path to the PyCivil JSON settings file.</summary>
+    /// <summary>Path to the pyCivil JSON settings file.</summary>
     public string SettingsFilePath { get; }
 
     /// <summary>Root directory for live MCP agent state, registrations, and run records.</summary>

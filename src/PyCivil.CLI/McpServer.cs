@@ -34,7 +34,7 @@ public sealed class McpServer
     private const int MaxRunResultPage = AgentRunRecordStore.MaxResultPageChars;
 
     private const string ServerInstructions =
-        "PyCivil MCP connects to running Autodesk Civil 3D 2025-2027 sessions via a local named pipe.\n"
+        "pyCivil MCP connects to running Autodesk Civil 3D 2025-2027 sessions via a local named pipe.\n"
         + "Workflow:\n"
         + "1. Call get_context first to discover open drawings and their opaque `document` keys (call list_civil_instances if multiple sessions may be open).\n"
         + "2. If a model call fails with session_inactive, call request_session with a brief reason and wait for the user to approve it in Civil 3D (or run PYCIVILAGENT).\n"
@@ -254,7 +254,7 @@ public sealed class McpServer
             ["serverInfo"] = new JsonObject
             {
                 ["name"] = "pycivil",
-                ["title"] = "PyCivil",
+                ["title"] = "pyCivil",
                 ["version"] = PyCivilConstants.GetVersion(),
             },
             ["instructions"] = ServerInstructions,
@@ -758,7 +758,7 @@ public sealed class McpServer
             destructive: false,
             openWorld: false,
             required: [],
-            description: "List running Civil 3D sessions hosting the PyCivil agent named pipe, with their version, series, PID, responsiveness, and session state.",
+            description: "List running Civil 3D sessions hosting the pyCivil agent named pipe, with their version, series, PID, responsiveness, and session state.",
             properties: () => new JsonObject(),
             handler: _ => ListInstances()),
 

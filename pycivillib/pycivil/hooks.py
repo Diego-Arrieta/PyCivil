@@ -1,4 +1,4 @@
-"""Event hook helpers for PyCivil hook scripts (IronPython 3.4.3 compatible)."""
+"""Event hook helpers for pyCivil hook scripts (IronPython 3.4.3 compatible)."""
 
 from pycivil import get_builtin
 

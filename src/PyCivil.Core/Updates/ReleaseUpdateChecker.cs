@@ -6,7 +6,7 @@ namespace PyCivil.Core.Updates;
 /// <summary>
 /// Result returned by <see cref="ReleaseUpdateChecker.CheckForUpdateAsync"/>.
 /// </summary>
-/// <param name="CurrentVersion">Currently installed PyCivil version.</param>
+/// <param name="CurrentVersion">Currently installed pyCivil version.</param>
 /// <param name="LatestVersion">Latest published GitHub release version.</param>
 /// <param name="UpdateAvailable">True when <paramref name="LatestVersion"/> is newer than <paramref name="CurrentVersion"/>.</param>
 /// <param name="ReleaseTitle">Release title reported by GitHub.</param>
@@ -25,7 +25,7 @@ public sealed record ReleaseUpdateInfo(
     string? MsiFileName);
 
 /// <summary>
-/// Checks GitHub Releases for newer versions of PyCivil and optionally downloads the MSI installer.
+/// Checks GitHub Releases for newer versions of pyCivil and optionally downloads the MSI installer.
 /// </summary>
 public sealed class ReleaseUpdateChecker : IDisposable
 {
@@ -60,7 +60,7 @@ public sealed class ReleaseUpdateChecker : IDisposable
     {
         string endpoint = $"https://api.github.com/repos/{_repository}/releases/latest";
         using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("PyCivil", NormalizeNumericToken(currentVersion)));
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("pyCivil", NormalizeNumericToken(currentVersion)));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 
         string? token = string.IsNullOrWhiteSpace(githubToken)
@@ -93,7 +93,7 @@ public sealed class ReleaseUpdateChecker : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("PyCivil", "updater"));
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("pyCivil", "updater"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
 
         string? token = string.IsNullOrWhiteSpace(githubToken)
@@ -170,7 +170,7 @@ public sealed class ReleaseUpdateChecker : IDisposable
             CurrentVersion: currentVersion.Trim().TrimStart('v', 'V'),
             LatestVersion: latest,
             UpdateAvailable: updateAvailable,
-            ReleaseTitle: string.IsNullOrWhiteSpace(title) ? $"PyCivil v{latest}" : title,
+            ReleaseTitle: string.IsNullOrWhiteSpace(title) ? $"pyCivil v{latest}" : title,
             ReleaseUrl: htmlUrl,
             ReleaseNotes: notes,
             MsiDownloadUrl: msiUrl,

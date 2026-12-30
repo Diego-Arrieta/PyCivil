@@ -1,7 +1,7 @@
 namespace PyCivil.UI.Output;
 
 /// <summary>
-/// Built-in dark and light CSS themes for the PyCivil interactive output console.
+/// Built-in dark and light CSS themes for the pyCivil interactive output console.
 /// </summary>
 public static class OutputTheme
 {

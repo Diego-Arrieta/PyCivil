@@ -4,7 +4,7 @@
                     ProductType="Application"
                     AppVersion="0.5.0"
                     ProductCode="{B8F1C4A2-7D39-4E60-9A15-3C6E8F2D1B90}"
-                    Name="PyCivil"
+                    Name="pyCivil"
                     Author="Diego-Arrieta"
                     Description="pyRevit-inspired Python (IronPython 3) extensibility framework for Autodesk Civil 3D 2025-2027."
                     SupportedLocales="en-US;es-ES">
@@ -16,14 +16,14 @@
                          SeriesMin="R25.0"
                          SeriesMax="R25.1" />
 
-    <ComponentEntry AppName="PyCivil"
+    <ComponentEntry AppName="pyCivil"
                     AppType=".NET"
                     Version="0.5.0"
                     ModuleName="./Contents/R25/PyCivil.Civil3D.dll"
-                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2025-2026."
+                    AppDescription="pyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2025-2026."
                     LoadOnAutoCADStartup="True"
                     LoadOnCommandInvocation="True">
-      <Commands GroupName="PyCivil">
+      <Commands GroupName="pyCivil">
         <Command Local="PYCIVILINFO" Global="PYCIVILINFO" />
         <Command Local="PYCIVILRELOAD" Global="PYCIVILRELOAD" />
         <Command Local="PYCIVILRUN" Global="PYCIVILRUN" />
@@ -53,14 +53,14 @@
                          SeriesMin="R26.0"
                          SeriesMax="R26.0" />
 
-    <ComponentEntry AppName="PyCivil"
+    <ComponentEntry AppName="pyCivil"
                     AppType=".NET"
                     Version="0.5.0"
                     ModuleName="./Contents/R26/PyCivil.Civil3D.dll"
-                    AppDescription="PyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2027."
+                    AppDescription="pyCivil runtime host, dynamic ribbon, and commands for Civil 3D 2027."
                     LoadOnAutoCADStartup="True"
                     LoadOnCommandInvocation="True">
-      <Commands GroupName="PyCivil">
+      <Commands GroupName="pyCivil">
         <Command Local="PYCIVILINFO" Global="PYCIVILINFO" />
         <Command Local="PYCIVILRELOAD" Global="PYCIVILRELOAD" />
         <Command Local="PYCIVILRUN" Global="PYCIVILRUN" />

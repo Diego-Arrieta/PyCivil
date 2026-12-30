@@ -1,4 +1,4 @@
-"""Example PyCivil event hook triggered whenever PYCIVILINFO finishes."""
+"""Example pyCivil event hook triggered whenever PYCIVILINFO finishes."""
 
 from pycivil import hooks, script
 

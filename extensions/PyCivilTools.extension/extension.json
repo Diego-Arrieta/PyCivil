@@ -1,6 +1,6 @@
 {
   "type": "extension",
-  "name": "PyCivil Tools",
+  "name": "pyCivil Tools",
   "description": "Civil 3D 2025-2027 productivity, QA/QC preflight, and COGO data tools.",
   "author": "Diego-Arrieta",
   "url": "https://github.com/Diego-Arrieta/PyCivil",

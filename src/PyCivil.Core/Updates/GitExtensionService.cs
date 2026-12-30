@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace PyCivil.Core.Updates;
 
 /// <summary>
-/// Git metadata inspected from a PyCivil extension directory.
+/// Git metadata inspected from a pyCivil extension directory.
 /// </summary>
 /// <param name="IsGitRepo">True when the directory is a Git working tree.</param>
 /// <param name="Branch">Active branch name, if available.</param>
@@ -31,7 +31,7 @@ public sealed record GitOperationResult(
     string? Output = null);
 
 /// <summary>
-/// Safe wrapper around the local <c>git</c> CLI for installing and updating PyCivil extensions.
+/// Safe wrapper around the local <c>git</c> CLI for installing and updating pyCivil extensions.
 /// </summary>
 public static class GitExtensionService
 {
@@ -71,7 +71,7 @@ public static class GitExtensionService
     }
 
     /// <summary>
-    /// Clones a Git repository containing a PyCivil extension into <paramref name="destinationRoot"/>.
+    /// Clones a Git repository containing a pyCivil extension into <paramref name="destinationRoot"/>.
     /// </summary>
     public static GitOperationResult CloneExtension(
         string repositoryUrl,

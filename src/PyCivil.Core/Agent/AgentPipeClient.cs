@@ -127,7 +127,7 @@ public static class AgentPipeClient
         {
             throw new AgentException(
                 AgentErrorCodes.NoCivilInstance,
-                "No running Civil 3D instance with an active PyCivil agent host was found. Open Civil 3D with PyCivil loaded and try again.",
+                "No running Civil 3D instance with an active pyCivil agent host was found. Open Civil 3D with pyCivil loaded and try again.",
                 AgentOutcome.NotSent);
         }
 

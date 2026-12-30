@@ -37,7 +37,7 @@ def main():
         label = DBText()
         label.Position = Point3d(5.0, 5.0, 0.0)
         label.Height = 5.0
-        label.TextString = "PyCivil Demo"
+        label.TextString = "pyCivil Demo"
         label.Layer = LAYER_NAME
         ms.AppendEntity(label)
         tr.AddNewlyCreatedDBObject(label, True)

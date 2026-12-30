@@ -100,7 +100,7 @@ internal sealed class HookDispatcher
         Document? effectiveDoc = document ?? ScriptRunner.TryGetActiveDocument();
         IOutputHost outputHost = new HeadlessOutputHost(RibbonIconLoader.IsDarkTheme())
         {
-            Title = $"PyCivil Hook — {hook.UniqueId}",
+            Title = $"pyCivil Hook — {hook.UniqueId}",
         };
 
         Dictionary<string, object?> vars = ScriptRunner.BuildHostVariables(

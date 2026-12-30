@@ -1,4 +1,4 @@
-"""Demostracion de formularios WPF y XAML en PyCivil (Fase 7)."""
+"""Demostracion de formularios WPF y XAML en pyCivil (Fase 7)."""
 
 import time
 from pycivil import civil, forms
@@ -7,7 +7,7 @@ from pycivil import civil, forms
 XAML_WINDOW = """
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PyCivil XAML Demo" Width="380" Height="190"
+        Title="pyCivil XAML Demo" Width="380" Height="190"
         WindowStartupLocation="CenterOwner" Background="#1E1E1E" Foreground="#D4D4D4">
   <StackPanel Margin="16">
     <TextBlock Text="Ingresa un prefijo de capa:" Margin="0,0,0,8" />
@@ -42,7 +42,7 @@ def main():
             button_name="Usar capas",
         )
         if not picked:
-            forms.toast("Operación cancelada.", title="PyCivil")
+            forms.toast("Operación cancelada.", title="pyCivil")
             return
     else:
         picked = ["0"]
@@ -56,12 +56,12 @@ def main():
         total = len(picked)
         for idx, layer_name in enumerate(picked, 1):
             if pb.cancelled:
-                forms.toast("Cancelado por el usuario.", title="PyCivil")
+                forms.toast("Cancelado por el usuario.", title="pyCivil")
                 return
             pb.update_progress(idx, total, "Revisando {0}{1}".format(dlg.prefix, layer_name))
             time.sleep(0.05)
 
-    forms.toast("Procesadas {0} capa(s) con prefijo '{1}'.".format(len(picked), dlg.prefix), title="PyCivil")
+    forms.toast("Procesadas {0} capa(s) con prefijo '{1}'.".format(len(picked), dlg.prefix), title="pyCivil")
 
 
 main()

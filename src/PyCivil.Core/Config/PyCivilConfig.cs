@@ -46,7 +46,7 @@ public sealed class AgentConfig
 }
 
 /// <summary>
-/// Persistent user configuration for PyCivil, stored in <c>pycivil_config.json</c>.
+/// Persistent user configuration for pyCivil, stored in <c>pycivil_config.json</c>.
 /// </summary>
 public sealed class PyCivilConfig
 {

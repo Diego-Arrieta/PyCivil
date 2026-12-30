@@ -4,12 +4,12 @@ import os
 
 
 def get_data_dir(base_dir=None):
-    """Returns the PyCivil script data directory, creating it if needed."""
+    """Returns the pyCivil script data directory, creating it if needed."""
     if base_dir:
         root = base_dir
     else:
         appdata = os.environ.get("APPDATA", "") or os.path.expanduser("~")
-        root = os.path.join(appdata, "PyCivil", "data")
+        root = os.path.join(appdata, "pyCivil", "data")
 
     if not os.path.isdir(root):
         os.makedirs(root)
@@ -17,14 +17,14 @@ def get_data_dir(base_dir=None):
 
 
 def get_data_file(file_id, file_ext="json", base_dir=None):
-    """Builds a path inside the PyCivil data directory for ``file_id``."""
+    """Builds a path inside the pyCivil data directory for ``file_id``."""
     ext = (file_ext or "").lstrip(".")
     file_name = "{0}.{1}".format(file_id, ext) if ext else str(file_id)
     return os.path.join(get_data_dir(base_dir), file_name)
 
 
 def list_data_files(file_ext=None, base_dir=None):
-    """Lists existing files inside the PyCivil data directory."""
+    """Lists existing files inside the pyCivil data directory."""
     folder = get_data_dir(base_dir)
     suffix = ("." + file_ext.lstrip(".")).lower() if file_ext else None
     files = []

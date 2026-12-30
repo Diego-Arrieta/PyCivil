@@ -2,7 +2,7 @@ title:
   en_us: About
   es_es: Acerca de
 tooltip:
-  en_us: Displays PyCivil version, IronPython engine info, and active drawing status.
-  es_es: Muestra la versión de PyCivil, información del motor IronPython y el estado del dibujo activo.
+  en_us: Displays pyCivil version, IronPython engine info, and active drawing status.
+  es_es: Muestra la versión de pyCivil, información del motor IronPython y el estado del dibujo activo.
 author: Diego-Arrieta
 context: zero-doc

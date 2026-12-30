@@ -13,11 +13,11 @@ def main():
             ids = [oid]
 
     if not ids:
-        forms.toast("No se seleccionó ninguna entidad.", title="PyCivil Inspector")
+        forms.toast("No se seleccionó ninguna entidad.", title="pyCivil Inspector")
         return
 
     out = output.get_output()
-    out.set_title("PyCivil — Inspector de Entidades")
+    out.set_title("pyCivil — Inspector de Entidades")
     out.print_md("# Inspector de Entidades ({0})".format(len(ids)))
 
     rows = []

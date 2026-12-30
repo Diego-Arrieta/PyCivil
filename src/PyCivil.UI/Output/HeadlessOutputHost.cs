@@ -18,7 +18,7 @@ public sealed class HeadlessOutputHost : IOutputHost
     }
 
     /// <inheritdoc />
-    public string Title { get; set; } = "PyCivil Output";
+    public string Title { get; set; } = "pyCivil Output";
 
     /// <inheritdoc />
     public bool IsDarkTheme { get; }

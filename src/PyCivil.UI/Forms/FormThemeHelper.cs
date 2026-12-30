@@ -5,7 +5,7 @@ using System.Windows.Media;
 namespace PyCivil.UI.Forms;
 
 /// <summary>
-/// Shared dark/light theme colors and owner-window helpers for PyCivil WPF dialogs.
+/// Shared dark/light theme colors and owner-window helpers for pyCivil WPF dialogs.
 /// </summary>
 internal static class FormThemeHelper
 {

@@ -32,7 +32,7 @@ public sealed class OutputWindowManager
     /// <summary>
     /// Creates an <see cref="IOutputHost"/> bound to this manager's console window.
     /// </summary>
-    public WpfOutputHost CreateHost(string title = "PyCivil Output", bool clearOnFirstWrite = false)
+    public WpfOutputHost CreateHost(string title = "pyCivil Output", bool clearOnFirstWrite = false)
     {
         bool darkTheme = _darkThemeProvider?.Invoke() ?? true;
         return new WpfOutputHost(this, _builder, title, darkTheme, clearOnFirstWrite);

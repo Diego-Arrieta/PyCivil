@@ -24,7 +24,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace PyCivil.Civil3D;
 
 /// <summary>
-/// AutoCAD / Civil 3D 2026 extension entry point for PyCivil.
+/// AutoCAD / Civil 3D 2026 extension entry point for pyCivil.
 /// </summary>
 public sealed class PyCivilApp : IExtensionApplication
 {
@@ -138,14 +138,14 @@ public sealed class PyCivilApp : IExtensionApplication
         catch (System.Exception ex)
         {
             WriteStartupFailure(ex);
-            WriteToEditor($"[FATAL] PyCivil failed to initialize: {ex.GetType().Name}: {ex.Message}");
+            WriteToEditor($"[FATAL] pyCivil failed to initialize: {ex.GetType().Name}: {ex.Message}");
             throw;
         }
     }
 
     public void Terminate()
     {
-        PyCivilLog.Info("Startup", "PyCivil terminating.");
+        PyCivilLog.Info("Startup", "pyCivil terminating.");
         s_agentHost?.Dispose();
         s_agentHost = null;
         PythonShellHost.Close();
@@ -230,7 +230,7 @@ public sealed class PyCivilApp : IExtensionApplication
     {
         try
         {
-            AcadApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[PyCivil] {message}");
+            AcadApp.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[pyCivil] {message}");
         }
         catch
         {
@@ -268,7 +268,7 @@ public sealed class PyCivilApp : IExtensionApplication
         {
             string logDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "PyCivil",
+                "pyCivil",
                 "logs");
             Directory.CreateDirectory(logDir);
             string entry = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {ex}{Environment.NewLine}{Environment.NewLine}";

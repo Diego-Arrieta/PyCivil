@@ -236,7 +236,7 @@ public partial class OutputWindow : Window
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Guardar salida de PyCivil",
+            Title = "Guardar salida de pyCivil",
             Filter = "HTML (*.html)|*.html|Todos (*.*)|*.*",
             FileName = "pycivil-output.html",
         };

@@ -13,7 +13,7 @@ namespace PyCivil.Civil3D.Agent;
 
 /// <summary>
 /// In-process MCP agent host running inside Civil 3D.
-/// Advertises its per-user Windows named pipe in <c>%APPDATA%\PyCivil\agent\instances\&lt;pid&gt;.json</c>
+/// Advertises its per-user Windows named pipe in <c>%APPDATA%\pyCivil\agent\instances\&lt;pid&gt;.json</c>
 /// and dispatches requests onto Civil 3D's main thread through <see cref="AgentDispatcher"/>.
 /// </summary>
 internal sealed class AgentHost : IDisposable
@@ -278,7 +278,7 @@ internal sealed class AgentHost : IDisposable
 
             System.Windows.Forms.DialogResult answer = System.Windows.Forms.MessageBox.Show(
                 body,
-                "PyCivil Agent — Session Request",
+                "pyCivil Agent — Session Request",
                 System.Windows.Forms.MessageBoxButtons.YesNo,
                 System.Windows.Forms.MessageBoxIcon.Question,
                 System.Windows.Forms.MessageBoxDefaultButton.Button2);

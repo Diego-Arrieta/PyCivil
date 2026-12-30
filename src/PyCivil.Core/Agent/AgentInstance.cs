@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PyCivil.Core.Agent;
 
 /// <summary>
-/// Metadata describing a running Civil 3D process hosting the PyCivil agent named pipe.
+/// Metadata describing a running Civil 3D process hosting the pyCivil agent named pipe.
 /// </summary>
 public sealed class AgentInstance
 {
@@ -22,7 +22,7 @@ public sealed class AgentInstance
     /// <summary>Human-readable host display name (e.g. <c>"Civil 3D 2026"</c>).</summary>
     public string HostDisplayName { get; set; } = string.Empty;
 
-    /// <summary>PyCivil version running inside the host.</summary>
+    /// <summary>pyCivil version running inside the host.</summary>
     public string PyCivilVersion { get; set; } = string.Empty;
 
     /// <summary>Embedded Python engine name.</summary>

@@ -3,7 +3,7 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <!--
-    Per-user MSI installer for PyCivil (Civil 3D 2025-2027).
+    Per-user MSI installer for pyCivil (Civil 3D 2025-2027).
     Installs to: %APPDATA%\Autodesk\ApplicationPlugins\PyCivil.bundle\
     Requires no administrator privileges.
 
@@ -12,16 +12,16 @@
       -d LicenseRtf=<absolute path to License.rtf>
     and generating dist\msi\BundleFiles.wxs from dist\PyCivil.bundle\.
   -->
-  <Package Name="PyCivil"
-           Manufacturer="PyCivil"
+  <Package Name="pyCivil"
+           Manufacturer="pyCivil"
            Version="$(var.AppVersion)"
            UpgradeCode="4B7F8C2A-6D91-4E3B-A512-9F0E3C7D2A84"
            Scope="perUser"
            Compressed="yes"
            InstallerVersion="500">
 
-    <SummaryInformation Description="PyCivil $(var.AppVersion) for Autodesk Civil 3D 2025-2027 (per-user install)" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of PyCivil is already installed." />
+    <SummaryInformation Description="pyCivil $(var.AppVersion) for Autodesk Civil 3D 2025-2027 (per-user install)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of pyCivil is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/Diego-Arrieta/PyCivil" />
@@ -35,7 +35,7 @@
       </Directory>
     </StandardDirectory>
 
-    <Feature Id="Main" Title="PyCivil" AllowAbsent="no" AllowAdvertise="no" Display="expand">
+    <Feature Id="Main" Title="pyCivil" AllowAbsent="no" AllowAdvertise="no" Display="expand">
       <ComponentGroupRef Id="BundleFiles" />
     </Feature>
 

@@ -1,7 +1,7 @@
 namespace PyCivil.Core.Extensions;
 
 /// <summary>
-/// Kinds of bundles and synthetic layout items recognized by PyCivil.
+/// Kinds of bundles and synthetic layout items recognized by pyCivil.
 /// </summary>
 public enum BundleKind
 {
@@ -81,7 +81,7 @@ public static class BundleKindResolver
     ];
 
     /// <summary>
-    /// Attempts to match a directory name against known PyCivil bundle suffixes.
+    /// Attempts to match a directory name against known pyCivil bundle suffixes.
     /// </summary>
     public static bool TryResolveFromDirectoryName(
         string directoryName,

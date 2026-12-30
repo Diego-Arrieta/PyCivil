@@ -6,7 +6,7 @@ from pycivil.civil import styles
 
 def main():
     out = output.get_output()
-    out.set_title("PyCivil Tools — Inventario de Estilos")
+    out.set_title("pyCivil Tools — Inventario de Estilos")
     out.print_md("# Inventario de Estilos Civil 3D")
 
     inventory = styles.get_style_inventory()

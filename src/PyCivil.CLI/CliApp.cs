@@ -84,12 +84,12 @@ public sealed class CliApp
 
     private int PrintHelp()
     {
-        _stdout.WriteLine($"PyCivil CLI v{PyCivilConstants.GetVersion()} — Civil 3D 2025-2027 automation & management");
+        _stdout.WriteLine($"pyCivil CLI v{PyCivilConstants.GetVersion()} — Civil 3D 2025-2027 automation & management");
         _stdout.WriteLine();
         _stdout.WriteLine("Usage:");
         _stdout.WriteLine("  pycivil --version                        Show version");
         _stdout.WriteLine("  pycivil env                              Show environment and detected paths");
-        _stdout.WriteLine("  pycivil doctor                           Validate Civil 3D 2025-2027 & PyCivil installation");
+        _stdout.WriteLine("  pycivil doctor                           Validate Civil 3D 2025-2027 & pyCivil installation");
         _stdout.WriteLine("  pycivil attach [--source <bundleDir>]    Install PyCivil.bundle into ApplicationPlugins");
         _stdout.WriteLine("  pycivil detach                           Remove PyCivil.bundle from ApplicationPlugins");
         _stdout.WriteLine("  pycivil extensions list                  List discovered extensions");
@@ -121,7 +121,7 @@ public sealed class CliApp
         IReadOnlyList<HostInstallation> hosts = ResolveHosts();
         HostInstallation? primary = hosts.FirstOrDefault();
 
-        _stdout.WriteLine($"PyCivil Version   : {PyCivilConstants.GetVersion()}");
+        _stdout.WriteLine($"pyCivil Version   : {PyCivilConstants.GetVersion()}");
         _stdout.WriteLine($"Target Host       : {PyCivilConstants.TargetHost}");
         _stdout.WriteLine($".NET Runtime      : {RuntimeInformation.FrameworkDescription}");
         _stdout.WriteLine($"User Data Dir     : {_paths.UserDataDirectory}");
@@ -363,7 +363,7 @@ public sealed class CliApp
             }
             else
             {
-                _stdout.WriteLine($"PyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).");
+                _stdout.WriteLine($"pyCivil v{info.CurrentVersion} is up to date (latest: v{info.LatestVersion}).");
             }
 
             return 0;
@@ -438,7 +438,7 @@ public sealed class CliApp
         List<AgentInstance> instances = AgentPipeClient.GetInstances(_paths.AgentInstancesDirectory);
         if (instances.Count == 0)
         {
-            _stdout.WriteLine("No running Civil 3D instances with an active PyCivil agent host found.");
+            _stdout.WriteLine("No running Civil 3D instances with an active pyCivil agent host found.");
             return 0;
         }
 
