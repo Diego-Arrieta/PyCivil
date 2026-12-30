@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!--
+    Per-user MSI installer for PyCivil (Civil 3D 2026).
+    Installs to: %APPDATA%\Autodesk\ApplicationPlugins\PyCivil.bundle\
+    Requires no administrator privileges.
+
+    Built with Installer\build-msi.ps1 passing:
+      -d AppVersion=<AppVersion from PackageContents.xml>
+      -d LicenseRtf=<absolute path to License.rtf>
+    and generating dist\msi\BundleFiles.wxs from dist\PyCivil.bundle\.
+  -->
+  <Package Name="PyCivil"
+           Manufacturer="PyCivil"
+           Version="$(var.AppVersion)"
+           UpgradeCode="4B7F8C2A-6D91-4E3B-A512-9F0E3C7D2A84"
+           Scope="perUser"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="PyCivil $(var.AppVersion) for Autodesk Civil 3D 2026 (per-user install)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PyCivil is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Diego-Arrieta/PyCivil" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+
+    <StandardDirectory Id="AppDataFolder">
+      <Directory Id="AUTODESKDIR" Name="Autodesk">
+        <Directory Id="APPPLUGINSDIR" Name="ApplicationPlugins">
+          <Directory Id="BUNDLEDIR" Name="PyCivil.bundle" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="PyCivil" AllowAbsent="no" AllowAdvertise="no" Display="expand">
+      <ComponentGroupRef Id="BundleFiles" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+  </Package>
+</Wix>
