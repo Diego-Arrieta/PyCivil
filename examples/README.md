@@ -16,6 +16,7 @@ Puedes ejecutar cualquiera usando el botón **Ejecutar Script** en la pestaña *
 | `06_inspect_selected_entity.py` | Inspecciona una entidad seleccionada (tipo CLR, handle, capa, color, nombre y *extents*). |
 | `07_html_report_with_links.py` | Reporte HTML/Markdown interactivo con gráfico SVG y enlaces `pycivil://` (seleccionar + zoom). |
 | `08_pycivil_civil_api_demo.py` | Demo completa de la API Pythonica `pycivil.civil` (transacciones, capas, puntos COGO, tablas y Property Sets). |
+| `09_forms_and_xaml_demo.py` | Demo de `pycivil.forms` (`SelectFromList`, `WPFWindow` con XAML embebido, `ProgressBar` cancelable y `toast`). |
 
 > **Nota de compatibilidad**: Los scripts usan sintaxis **Python 3.4** (IronPython 3.4.3), por lo que emplean `.format()` en lugar de *f-strings*.
 
